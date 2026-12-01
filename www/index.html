@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Noi</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: #8b0a2a;
+      transition: background-color 1s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    #scor {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: calc(env(safe-area-inset-top, 0px) + 18px) 0 0;
+      text-align: center;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+      z-index: 5;
+    }
+    #scor.bate { animation: bate 0.3s ease; }
+    @keyframes bate { 50% { transform: scale(1.25); } }
+
+    #cadru {
+      position: fixed;
+      top: 50%; left: 50%;
+      width: min(82vw, 56vh);
+      height: min(82vw, 56vh);
+      transform: translate(-50%, -48%);
+    }
+    #poza {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      -webkit-clip-path: url(#inima);
+      clip-path: url(#inima);
+    }
+    #poza.pop { animation: pop 0.35s ease; }
+    @keyframes pop {
+      0%   { transform: scale(0.8); opacity: 0.3; }
+      60%  { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .zbor {
+      position: fixed;
+      font-size: 30px;
+      pointer-events: none;
+      z-index: 20;
+      animation: zbor 1.1s ease-out forwards;
+    }
+    @keyframes zbor {
+      from { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      to   { transform: translate(-50%, -190px) scale(1.5); opacity: 0; }
+    }
+
+    #start {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(160deg, #ff4d79, #8b0a2a);
+      color: #fff;
+      text-align: center;
+      z-index: 30;
+      transition: opacity 0.6s ease;
+    }
+    #start.dispare { opacity: 0; pointer-events: none; }
+    #start .titlu { font-size: 38px; font-weight: 800; padding: 0 20px; }
+    #start .inima { font-size: 90px; animation: puls 1.2s infinite; }
+    #start .apasa { font-size: 19px; opacity: 0.9; }
+    @keyframes puls { 50% { transform: scale(1.18); } }
+
+    #muzicaBtn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      width: 48px; height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      font-size: 22px;
+      z-index: 10;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="inima" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,1 C0.08,0.68 0,0.48 0,0.29 C0,0.12 0.12,0 0.27,0 C0.37,0 0.45,0.05 0.5,0.14 C0.55,0.05 0.63,0 0.73,0 C0.88,0 1,0.12 1,0.29 C1,0.48 0.92,0.68 0.5,1 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div id="scor">💗 Scor: <span id="nr">0</span></div>
+
+  <div id="cadru">
+    <img id="poza" alt="">
+  </div>
+
+  <button id="muzicaBtn">🔊</button>
+
+  <div id="start">
+    <div class="inima">❤️</div>
+    <div class="titlu">Pentru tine</div>
+    <div class="apasa">Apasă oriunde ca să începi</div>
+  </div>
+
+  <audio id="muzica" src="muzica.mp3" loop preload="auto"></audio>
+
+  <script>
+    const poze = [
+      "poze/01.jpg", "poze/02.jpg", "poze/03.jpg",
+      "poze/04.jpg", "poze/05.jpg", "poze/06.jpg",
+      "poze/07.jpg", "poze/08.jpg", "poze/09.jpg",
+      "poze/10.jpg", "poze/11.jpg", "poze/12.jpg",
+      "poze/13.jpg", "poze/14.jpg", "poze/15.jpg",
+      "poze/16.jpg", "poze/17.jpg", "poze/18.jpg",
+      "poze/19.jpg", "poze/20.jpg", "poze/21.jpg",
+      "poze/22.jpg", "poze/23.jpg", "poze/24.jpg",
+      "poze/25.jpg", "poze/26.jpg", "poze/27.jpg",
+      "poze/28.jpg", "poze/29.jpg", "poze/30.jpg",
+      "poze/31.jpg", "poze/32.jpg", "poze/33.jpg",
+      "poze/34.jpg", "poze/35.jpg", "poze/36.jpg",
+      "poze/37.jpg", "poze/38.jpg", "poze/39.jpg",
+      "poze/40.jpg", "poze/41.jpg", "poze/42.jpg",
+      "poze/43.jpg", "poze/44.jpg", "poze/45.jpg",
+      "poze/46.jpg", "poze/47.jpg", "poze/48.jpg",
+      "poze/49.jpg", "poze/50.jpg", "poze/51.jpg",
+      "poze/52.jpg", "poze/53.jpg", "poze/54.jpg",
+      "poze/55.jpg", "poze/56.jpg", "poze/57.jpg",
+      "poze/58.jpg", "poze/59.jpg", "poze/60.jpg",
+      "poze/61.jpg", "poze/62.jpg", "poze/63.jpg",
+      "poze/64.jpg", "poze/65.jpg", "poze/66.jpg",
+      "poze/67.jpg", "poze/68.jpg", "poze/69.jpg",
+      "poze/70.jpg", "poze/71.jpg", "poze/72.jpg",
+      "poze/73.jpg", "poze/74.jpg", "poze/75.jpg",
+      "poze/76.jpg", "poze/77.jpg", "poze/78.jpg",
+      "poze/79.jpg", "poze/80.jpg", "poze/81.jpg",
+      "poze/82.jpg", "poze/83.jpg"
+    ];
+
+    const culori = [
+      "#8b0a2a", "#b0123a", "#c2185b", "#d81b60",
+      "#a4133c", "#c9184a", "#9d174d", "#e11d48",
+      "#be123c", "#880e4f", "#d6336c", "#b5179e"
+    ];
+
+    const img = document.getElementById("poza");
+    const nr = document.getElementById("nr");
+    const scorEl = document.getElementById("scor");
+    const startEl = document.getElementById("start");
+    const muzica = document.getElementById("muzica");
+    const muzicaBtn = document.getElementById("muzicaBtn");
+
+    let scor = 0;
+    let pornit = false;
+    let culoareCurenta = -1;
+    let vreaMuzica = false;
+
+    try {
+      scor = parseInt(localStorage.getItem("scor") || "0", 10) || 0;
+    } catch (e) {}
+    nr.textContent = scor;
+
+    img.onerror = () => {
+      document.body.insertAdjacentHTML("beforeend",
+        '<p style="color:#fff;padding:20px;position:fixed;top:60px;margin:0;z-index:50">Nu găsesc poza: ' + img.src + '</p>');
+    };
+
+    function pozaRandom() {
+      img.src = poze[Math.floor(Math.random() * poze.length)];
+      img.classList.remove("pop");
+      void img.offsetWidth;
+      img.classList.add("pop");
+    }
+
+    function culoareNoua() {
+      let c;
+      do { c = Math.floor(Math.random() * culori.length); }
+      while (c === culoareCurenta);
+      culoareCurenta = c;
+      document.body.style.backgroundColor = culori[c];
+    }
+
+    function inimioare(x, y) {
+      const emoji = ["❤️", "💖", "💗", "💕", "💘"];
+      for (let k = 0; k < 3; k++) {
+        const el = document.createElement("div");
+        el.className = "zbor";
+        el.textContent = emoji[Math.floor(Math.random() * emoji.length)];
+        el.style.left = (x + (Math.random() * 80 - 40)) + "px";
+        el.style.top = (y + (Math.random() * 30 - 15)) + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    function porneste() {
+      pornit = true;
+      startEl.classList.add("dispare");
+      muzicaBtn.style.display = "block";
+      culoareNoua();
+      pozaRandom();
+
+      muzica.volume = 0.6;
+      vreaMuzica = true;
+      const p = muzica.play();
+      if (p && p.then) {
+        p.then(() => { muzicaBtn.textContent = "🔊"; })
+         .catch(() => { muzicaBtn.textContent = "🔇"; });
+      }
+    }
+
+    muzicaBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (muzica.paused) {
+        vreaMuzica = true;
+        muzica.play().then(() => { muzicaBtn.textContent = "🔊"; }).catch(() => {});
+      } else {
+        vreaMuzica = false;
+        muzica.pause();
+        muzicaBtn.textContent = "🔇";
+      }
+    });
+
+    document.body.addEventListener("click", (e) => {
+      if (!pornit) { porneste(); return; }
+
+      if (vreaMuzica && muzica.paused) {
+        muzica.play().then(() => { muzicaBtn.textContent = "🔊"; }).catch(() => {});
+      }
+
+      scor++;
+      nr.textContent = scor;
+      try { localStorage.setItem("scor", scor); } catch (err) {}
+      scorEl.classList.remove("bate");
+      void scorEl.offsetWidth;
+      scorEl.classList.add("bate");
+
+      culoareNoua();
+      pozaRandom();
+      inimioare(e.clientX, e.clientY);
+    });
+  </script>
+</body>
+</html>
