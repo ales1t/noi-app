@@ -1,0 +1,33 @@
+name: Build IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pregateste pozele si muzica
+        run: |
+          mkdir -p www
+          if [ -d poze ]; then cp -R poze www/poze; fi
+          if [ -f muzica.mp3 ]; then cp muzica.mp3 www/muzica.mp3; fi
+          ls www
+          ls www/poze | wc -l
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project NoiApp.xcodeproj -scheme NoiApp -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/NoiApp.app Payload/
+          zip -r Noi.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Noi-ipa
+          path: Noi.ipa
