@@ -9,68 +9,88 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; height: 100%; overflow: hidden;
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "PS2P", "Courier New", monospace;
     background-color: #8b0a2a; color: #fff;
     transition: background-color 1s ease;
     -webkit-tap-highlight-color: transparent;
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
-  .px { font-family: "PS2P", "Courier New", monospace; }
+  button, input { font-family: inherit; }
   .ecran { position: fixed; inset: 0; display: none; }
   .ecran.activ { display: block; }
   #menu, #options { background: linear-gradient(170deg, #3a0a1e, #8b0a2a); }
 
-  svg.h { position: absolute; pointer-events: none; animation: fl 4s ease-in-out infinite; }
-  @keyframes fl { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-12px) scale(1.08); } }
-
+  /* ---------- butoane pixelate ---------- */
+  .w { filter: drop-shadow(0 6px 0 #2a0716); display: inline-block; transition: transform 0.25s ease; }
+  .w:active { filter: drop-shadow(0 2px 0 #2a0716); }
   .bt {
-    width: 260px; height: 58px; border: 4px solid #fff; background: #ff4d79; color: #fff;
-    font-size: 16px; box-shadow: 0 6px 0 #5c0f2a; cursor: pointer;
-    transition: transform 0.25s ease;
+    position: relative; display: block; width: 270px; height: 62px; border: 0; padding: 0;
+    color: #fff; font-size: 16px; text-shadow: 2px 2px 0 rgba(0,0,0,0.45); cursor: pointer;
+    clip-path: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+    box-shadow: inset 4px 4px 0 rgba(255,255,255,0.5), inset -4px -4px 0 rgba(0,0,0,0.35);
   }
-  .bt.g { background: transparent; }
-  .bt:active { box-shadow: 0 2px 0 #5c0f2a; margin-top: 4px; }
+  .w:active .bt { transform: translateY(4px); }
+  .bt span { position: relative; z-index: 2; }
+  .bt.s { background: linear-gradient(#ff6b94 0 50%, #e11d58 50% 100%); }
+  .bt.o { background: linear-gradient(#a855f7 0 50%, #7e22ce 50% 100%); }
+  .bt.x { background: linear-gradient(#c81e4a 0 50%, #8c1233 50% 100%); }
+  .bt.i { background: linear-gradient(#3b94f5 0 50%, #1b62d1 50% 100%); }
+  .bt.mic { width: 48px; height: 48px; font-size: 14px; }
+  .bt.mare { width: 52px; height: 52px; font-size: 20px; }
+  .bt.larg { width: 100%; font-size: 12px; }
+  .bt.jum { width: 100%; font-size: 12px; height: 52px; }
+  .bt svg.m { position: absolute; z-index: 1; pointer-events: none; }
 
-  /* MENIU */
-  #menu .coloana {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 22px; padding-bottom: 30px;
-  }
-  .titlu { position: relative; width: 100%; height: 250px; margin-bottom: 20px; }
-  .titlu .text {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    text-align: center; font-size: 44px; line-height: 1.35; z-index: 2;
-    text-shadow: 4px 4px 0 #ff4d79;
-  }
-  #caption { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
-    text-align: center; font-size: 14px; color: #ffd6e0; }
+  /* ---------- baloane ---------- */
+  .b { position: absolute; top: 100%; animation: rise linear infinite; will-change: transform; pointer-events: none; }
+  .b svg { width: 100%; height: 100%; display: block; animation: sway ease-in-out infinite alternate; }
+  @keyframes rise { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 160px)); } }
+  @keyframes sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+  #hSpate, #hFata { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #hSpate { z-index: 1; }
+  #hFata { z-index: 3; }
 
-  /* BUTON MENIU (stanga sus) */
-  .inapoi {
-    position: absolute; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 14px);
-    width: 48px; height: 48px; border: 3px solid #fff; background: rgba(255,255,255,0.15);
-    color: #fff; z-index: 6; padding: 0; display: flex; align-items: center; justify-content: center;
+  /* ---------- meniu ---------- */
+  .titlu {
+    position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 9vh);
+    text-align: center; font-size: min(14.5vw, 58px); line-height: 1.3; z-index: 2;
+    text-shadow: 5px 5px 0 #ff4d79;
   }
+  .butoane {
+    position: absolute; left: 0; right: 0; top: 50vh; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
+  }
+  #bInfoW { position: absolute; left: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); z-index: 4; }
+  #caption { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 44px);
+    text-align: center; font-size: 9px; color: #ffd6e0; z-index: 4; }
 
-  /* OPTIUNI */
-  #options h1 { position: absolute; left: 80px; top: calc(env(safe-area-inset-top, 0px) + 28px); margin: 0; font-size: 20px; }
+  /* ---------- optiuni ---------- */
+  #options h1 { position: absolute; left: 84px; top: calc(env(safe-area-inset-top, 0px) + 30px); margin: 0; font-size: 16px; }
   #options .lista { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 100px); padding: 0 24px; }
-  .rand { padding: 18px; border: 3px solid #fff; background: rgba(0,0,0,0.2); margin-bottom: 24px; }
-  .rand .et { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
-  .rand .mic { font-size: 13px; color: #ffd6e0; margin-top: 8px; }
+  .rand { padding: 16px; border: 3px solid #fff; background: rgba(0,0,0,0.2); margin-bottom: 18px; }
+  .rand .et { font-size: 11px; margin-bottom: 12px; line-height: 1.6; }
+  .rand .mic2 { font-size: 7px; color: #ffd6e0; margin-top: 10px; line-height: 1.8; }
   .seg { display: flex; gap: 8px; }
-  .seg button, .mini {
-    flex: 1; height: 44px; border: 3px solid #fff; background: transparent; color: #fff; font-size: 14px; cursor: pointer;
+  .seg button, .tg {
+    flex: 1; height: 44px; border: 3px solid #fff; background: transparent; color: #fff; font-size: 9px; cursor: pointer;
   }
-  .seg button.sel, .mini.sel { background: #ff4d79; }
+  .seg button.sel, .tg.sel { background: #ff4d79; }
   .muz { display: flex; align-items: center; gap: 12px; }
-  .muz .mini { flex: 0 0 auto; padding: 0 16px; }
-  input[type=range] { flex: 1; accent-color: #ff4d79; height: 32px; }
-  .reset { width: 100%; height: 44px; border: 3px dashed #fff; background: transparent; color: #fff; font-size: 14px; }
+  .muz .tg { flex: 0 0 auto; padding: 0 12px; }
+  .reset { width: 100%; height: 44px; border: 3px dashed #fff; background: transparent; color: #fff; font-size: 9px; cursor: pointer; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 32px; background: transparent; margin: 0; --p: 60%; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 12px; box-shadow: inset 3px 3px 0 #000;
+    background: linear-gradient(to right, #ff8fab var(--p), #3a0a1e var(--p));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 32px; height: 32px; margin-top: -10px; border: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z' fill='%23ff4d79' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 
-  /* JOC */
-  #scor { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 28px);
-    text-align: center; font-size: 18px; text-shadow: 3px 3px 0 #ff4d79; z-index: 5; }
+  /* ---------- joc ---------- */
+  #scor { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 30px);
+    text-align: center; font-size: 16px; text-shadow: 3px 3px 0 #ff4d79; z-index: 5; }
   #scor.bate { animation: bate 0.3s ease; }
   @keyframes bate { 50% { transform: scale(1.25); } }
   #cadru { position: absolute; top: 50%; left: 50%; width: min(82vw, 52vh); height: min(82vw, 52vh);
@@ -84,16 +104,24 @@
   .zbor { position: fixed; pointer-events: none; z-index: 20; animation: zbor 1.1s ease-out forwards; }
   @keyframes zbor { from { transform: translate(-50%, -50%) scale(0.6); opacity: 1; } to { transform: translate(-50%, -190px) scale(1.5); opacity: 0; } }
 
-  /* MODALE */
+  /* ---------- ferestre ---------- */
   .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(20,0,10,0.7); z-index: 50; padding: 30px; }
+    background: rgba(20,0,10,0.7); z-index: 50; padding: 28px; }
   .modal.activ { display: flex; }
-  .caseta { width: 100%; max-width: 340px; padding: 28px 20px; border: 4px solid #fff; background: #5c0f2a; text-align: center; }
-  .caseta .px { font-size: 15px; line-height: 1.7; }
-  .caseta p { font-size: 16px; margin: 18px 0 24px; color: #ffd6e0; }
-  .caseta .bt { width: 100%; font-size: 13px; }
+  .caseta { width: 100%; max-width: 340px; padding: 26px 18px; border: 4px solid #fff; background: #5c0f2a; text-align: center; }
+  .caseta .t { font-size: 14px; line-height: 1.7; }
+  .caseta .p { font-size: 10px; line-height: 2; margin: 18px 0 24px; color: #ffd6e0; }
   .duo { display: flex; gap: 10px; }
-  .duo .bt { font-size: 12px; height: 52px; }
+  .tabw { position: relative; width: 100%; max-width: 340px; }
+  .tablou { padding: 12px; cursor: pointer;
+    background: linear-gradient(#b7793d 0 50%, #8b5a2b 50% 100%);
+    box-shadow: inset 4px 4px 0 #e0a766, inset -4px -4px 0 #5a3a1a, 0 8px 0 #2a0716; }
+  .panou { padding: 22px 14px; background: #2b0f1e; text-align: center;
+    box-shadow: inset 4px 4px 0 #000, inset -4px -4px 0 #4a1a33; }
+  .panou .ft { font-size: 12px; color: #ffd166; margin-bottom: 16px; }
+  .panou .tx { font-size: 10px; line-height: 2; min-height: 160px; display: flex; align-items: center; justify-content: center; }
+  .panou .ind { font-size: 7px; line-height: 1.8; color: #ffd6e0; margin-top: 12px; }
+  #iClose { position: absolute; right: 0; top: -60px; }
 </style>
 </head>
 <body>
@@ -108,92 +136,121 @@
 
 <!-- MENIU -->
 <section id="menu" class="ecran activ">
-  <div class="coloana">
-    <div class="titlu">
-      <div id="hSpate"></div>
-      <div class="text px">TE<br>IUBESC</div>
-      <div id="hFata"></div>
-    </div>
-    <button class="bt px" id="bStart">START</button>
-    <button class="bt px g" id="bOptiuni">OPTIUNI</button>
-    <button class="bt px g" id="bExit">EXIT</button>
+  <div id="hSpate"></div>
+  <div class="titlu">TE<br>IUBESC</div>
+  <div id="hFata"></div>
+  <div class="butoane">
+    <div class="w"><button class="bt s" id="bStart"><span>START</span></button></div>
+    <div class="w" id="wOpt"><button class="bt o" id="bOptiuni"><span>OPTIUNI</span></button></div>
+    <div class="w" id="wExit"><button class="bt x" id="bExit"><span>EXIT</span></button></div>
   </div>
+  <div class="w" id="bInfoW"><button class="bt i mare" id="bInfo" aria-label="Info"><span>I</span></button></div>
   <div id="caption"></div>
 </section>
 
 <!-- OPTIUNI -->
 <section id="options" class="ecran">
-  <button class="inapoi" id="inapoiOpt" aria-label="Inapoi la meniu">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3" fill="none"/></svg>
-  </button>
-  <h1 class="px">OPTIUNI</h1>
+  <div class="w" style="position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6">
+    <button class="bt x mic" id="inapoiOpt" aria-label="Inapoi la meniu"><span>=</span></button>
+  </div>
+  <h1>OPTIUNI</h1>
   <div class="lista">
     <div class="rand">
-      <div class="et">Muzică</div>
+      <div class="et">MUZICA</div>
       <div class="muz">
-        <button class="mini" id="oMuzica">Pornită</button>
+        <button class="tg" id="oMuzica">PORNITA</button>
         <input type="range" id="oVolum" min="0" max="100" aria-label="Volum">
       </div>
     </div>
     <div class="rand">
-      <div class="et">Vibrații la apăsare</div>
+      <div class="et">EFECTE SONORE</div>
+      <div class="seg"><button class="tg" id="oEfecte">PORNITE</button></div>
+    </div>
+    <div class="rand">
+      <div class="et">VIBRATII LA APASARE</div>
       <div class="seg" id="oVib">
-        <button data-v="oprit">Oprit</button>
-        <button data-v="usor">Ușor</button>
-        <button data-v="mediu">Mediu</button>
+        <button data-v="oprit">OPRIT</button>
+        <button data-v="usor">USOR</button>
+        <button data-v="mediu">MEDIU</button>
       </div>
     </div>
     <div class="rand">
-      <div class="et">Scor</div>
-      <div id="oScor" style="font-size:14px;margin-bottom:12px;color:#ffd6e0"></div>
-      <button class="reset" id="oReset">Resetează scorul</button>
-      <div class="mic">Îți cere confirmare înainte.</div>
+      <div class="et">SCOR</div>
+      <div id="oScor" style="font-size:9px;margin-bottom:12px;color:#ffd6e0"></div>
+      <button class="reset" id="oReset">RESETEAZA SCORUL</button>
+      <div class="mic2">ITI CERE CONFIRMARE INAINTE.</div>
     </div>
   </div>
 </section>
 
 <!-- JOC -->
 <section id="joc" class="ecran">
-  <button class="inapoi" id="inapoiJoc" aria-label="Inapoi la meniu">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="#fff" stroke-width="3" fill="none"/></svg>
-  </button>
-  <div id="scor" class="px">SCOR: <span id="nr">0</span></div>
+  <div class="w" style="position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6">
+    <button class="bt x mic" id="inapoiJoc" aria-label="Inapoi la meniu"><span>=</span></button>
+  </div>
+  <div id="scor">SCOR: <span id="nr">0</span></div>
   <div id="cadru"><img id="poza" alt=""></div>
   <button id="muzicaBtn" aria-label="Muzica"></button>
 </section>
 
-<!-- MODAL EXIT -->
-<div class="modal" id="mExit">
-  <div class="caseta">
-    <div class="px">NU POTI SCAPA DE MINE</div>
-    <p>Nu poți scăpa de mine <svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#ff4d79"/></svg></p>
-    <button class="bt px" id="mExitOk">INAPOI LA MENIU</button>
-  </div>
-</div>
-
-<!-- MODAL RESET -->
-<div class="modal" id="mReset">
-  <div class="caseta">
-    <div class="px">RESETEZI SCORUL?</div>
-    <p>Scorul revine la 0 și nu se mai poate recupera.</p>
-    <div class="duo">
-      <button class="bt px g" id="mResetNu">NU</button>
-      <button class="bt px" id="mResetDa">DA</button>
+<!-- FUN FACTS -->
+<div class="modal" id="mInfo">
+  <div class="tabw">
+    <div class="w" id="iClose"><button class="bt x mic" aria-label="Inchide"><span>X</span></button></div>
+    <div class="tablou" id="tablou">
+      <div class="panou">
+        <div class="ft">FUN FACT</div>
+        <div class="tx" id="ftText"></div>
+        <div class="ind">APASA PE TABLOU PENTRU ALT FUN FACT</div>
+      </div>
     </div>
   </div>
 </div>
 
-<audio id="muzica" src="muzica.mp3" loop preload="auto"></audio>
+<!-- EXIT -->
+<div class="modal" id="mExit">
+  <div class="caseta">
+    <div class="t">NU POTI SCAPA DE MINE</div>
+    <div class="p">E PREA TARZIU CA SA PLECI ACUM</div>
+    <div class="w" style="width:100%"><button class="bt s larg" id="mExitOk"><span>INAPOI LA MENIU</span></button></div>
+  </div>
+</div>
+
+<!-- RESET SCOR -->
+<div class="modal" id="mReset">
+  <div class="caseta">
+    <div class="t">RESETEZI SCORUL?</div>
+    <div class="p">SCORUL REVINE LA 0.</div>
+    <div class="duo">
+      <div class="w" style="flex:1"><button class="bt o jum" id="mResetNu"><span>NU</span></button></div>
+      <div class="w" style="flex:1"><button class="bt s jum" id="mResetDa"><span>DA</span></button></div>
+    </div>
+  </div>
+</div>
 
 <script>
+  /* =====================================================================
+     FUN FACT-URILE VOASTRE: inlocuieste textele de mai jos cu ale voastre.
+     Fiecare text sta intre ghilimele si are virgula dupa el.
+     Poti adauga cate vrei. Scrie fara diacritice, ca sa se vada bine.
+     ===================================================================== */
+  const FUN_FACTS = [
+    "AICI VINE PRIMUL FUN FACT DESPRE VOI DOI.",
+    "AL DOILEA FUN FACT: INLOCUIESTE ACEST TEXT.",
+    "AL TREILEA FUN FACT: SCRIE CEVA DOAR DE-AL VOSTRU.",
+    "AL PATRULEA FUN FACT: O AMINTIRE AMUZANTA.",
+    "AL CINCILEA FUN FACT: O GLUMA DE-A VOASTRA."
+  ];
+
   const poze = [ "poze/04.jpg", "poze/05.jpg", "poze/06.jpg", "poze/07.jpg", "poze/08.jpg", "poze/09.jpg", "poze/10.jpg", "poze/11.jpg", "poze/12.jpg", "poze/13.jpg", "poze/14.jpg", "poze/15.jpg", "poze/16.jpg", "poze/17.jpg", "poze/18.jpg", "poze/19.jpg", "poze/20.jpg", "poze/21.jpg", "poze/22.jpg", "poze/23.jpg", "poze/24.jpg", "poze/25.jpg", "poze/26.jpg", "poze/27.jpg", "poze/28.jpg", "poze/29.jpg", "poze/30.jpg", "poze/31.jpg", "poze/32.jpg", "poze/33.jpg", "poze/34.jpg", "poze/35.jpg", "poze/36.jpg", "poze/37.jpg", "poze/38.jpg", "poze/39.jpg", "poze/40.jpg", "poze/41.jpg", "poze/42.jpg", "poze/43.jpg", "poze/44.jpg", "poze/45.jpg", "poze/46.jpg", "poze/47.jpg", "poze/48.jpg", "poze/49.jpg", "poze/50.jpg", "poze/51.jpg", "poze/52.jpg", "poze/53.jpg", "poze/54.jpg", "poze/55.jpg", "poze/56.jpg", "poze/57.jpg", "poze/58.jpg", "poze/59.jpg", "poze/60.jpg", "poze/61.jpg", "poze/62.jpg", "poze/63.jpg", "poze/64.jpg", "poze/65.jpg", "poze/66.jpg", "poze/67.jpg", "poze/68.jpg", "poze/69.jpg", "poze/70.jpg", "poze/71.jpg", "poze/72.jpg", "poze/73.jpg", "poze/74.jpg", "poze/75.jpg", "poze/76.jpg", "poze/77.jpg", "poze/78.jpg", "poze/79.jpg", "poze/80.jpg", "poze/81.jpg", "poze/82.jpg", "poze/83.jpg" ];
   const culori = ["#8b0a2a","#b0123a","#c2185b","#d81b60","#a4133c","#c9184a","#9d174d","#e11d48","#be123c","#880e4f","#d6336c","#b5179e"];
   const HEART = "M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
   const $ = (id) => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   // ---------- setari salvate ----------
   let scor = 0;
-  let setari = { muzica: true, volum: 60, vibratii: "usor" };
+  let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true };
   try {
     scor = parseInt(localStorage.getItem("scor") || "0", 10) || 0;
     const s = JSON.parse(localStorage.getItem("setari") || "null");
@@ -203,95 +260,164 @@
     try { localStorage.setItem("scor", scor); localStorage.setItem("setari", JSON.stringify(setari)); } catch (e) {}
   }
 
-  // ---------- inimi decor ----------
-  function inimi(idCont, lista) {
-    $(idCont).innerHTML = lista.map(([x, y, s, c, o, d]) =>
-      '<svg class="h" viewBox="0 0 24 24" aria-hidden="true" style="left:' + x + '%;top:' + y + 'px;width:' + s + 'px;height:' + s +
-      'px;opacity:' + o + ';animation-duration:' + (3.5 + d % 3) + 's;animation-delay:-' + d + 's"><path d="' + HEART + '" fill="' + c + '"/></svg>'
-    ).join("");
+  // ---------- punte spre partea nativa (vibratii + muzica) ----------
+  function nativ(canal, mesaj) {
+    try { window.webkit.messageHandlers[canal].postMessage(mesaj); } catch (e) {}
   }
-  inimi("hSpate", [[5,20,90,"#ff4d79",.45,0],[70,0,110,"#c2185b",.5,1],[78,150,70,"#ff8fab",.4,2],[3,140,80,"#e11d48",.45,3],[40,-30,60,"#ff8fab",.35,4],[28,170,50,"#b5179e",.4,5]]);
-  inimi("hFata",  [[10,100,46,"#ff4d79",1,1],[78,70,38,"#ffffff",.9,2],[84,170,52,"#ff8fab",1,3],[24,20,30,"#e11d48",1,4],[65,190,28,"#ff4d79",1,5]]);
-
-  // ---------- vibratii (prin partea nativa) ----------
   function haptic() {
     if (setari.vibratii === "oprit") return;
-    try { window.webkit.messageHandlers.haptic.postMessage(setari.vibratii === "usor" ? "soft" : "medium"); } catch (e) {}
+    nativ("haptic", setari.vibratii === "usor" ? "soft" : "medium");
   }
+  function volumNativ() { nativ("music", "vol:" + (setari.volum / 100).toFixed(2)); }
+  function muzicaPorneste() { volumNativ(); nativ("music", setari.muzica ? "play" : "pause"); }
+
+  // ---------- efecte sonore (sintetizate, stil 8-bit) ----------
+  let ctx = null;
+  function audioCtx() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function ton(f, dur, tip, vol, slide, intarziere) {
+    if (!setari.efecte) return;
+    const c = audioCtx(); if (!c) return;
+    const t = c.currentTime + (intarziere || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = tip || "square";
+    o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol || 0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  const PENTA = [523, 587, 659, 784, 880, 988, 1175];
+  function sfx(n) {
+    switch (n) {
+      case "click": ton(660, 0.07); break;
+      case "back": ton(440, 0.06); ton(330, 0.09, "square", 0.16, null, 0.06); break;
+      case "start": [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.12, "square", 0.16, null, i * 0.08)); break;
+      case "tap": ton(PENTA[Math.floor(Math.random() * PENTA.length)], 0.09, "square", 0.14); break;
+      case "boing": ton(280, 0.25, "sawtooth", 0.12, 900); break;
+      case "exit": [392, 330, 262, 196].forEach((f, i) => ton(f, 0.16, "square", 0.16, null, i * 0.12)); break;
+      case "chime": ton(988, 0.1, "triangle", 0.25); ton(1319, 0.18, "triangle", 0.25, null, 0.09); break;
+      case "toggle": ton(800, 0.05); break;
+      case "reset": ton(500, 0.22, "sawtooth", 0.12, 120); break;
+    }
+  }
+
+  // ---------- inimi decor ----------
+  function baloane(idCont, n, fata) {
+    const cul = ["#ff4d79", "#c2185b", "#ff8fab", "#b5179e", "#e11d48", "#9d174d"];
+    let h = "";
+    for (let i = 0; i < n; i++) {
+      const s = Math.round(rnd(fata ? 28 : 40, fata ? 60 : 120));
+      const c = fata ? ["#ffffff", "#ff4d79", "#ff8fab"][i % 3] : cul[i % 6];
+      const o = (fata ? rnd(0.5, 0.75) : rnd(0.35, 0.6)).toFixed(2);
+      h += '<div class="b" style="left:' + rnd(-3, 92).toFixed(1) + '%;width:' + s + 'px;height:' + s + 'px;opacity:' + o +
+           ';animation-duration:' + rnd(10, 18).toFixed(1) + 's;animation-delay:-' + rnd(0, 18).toFixed(1) +
+           's"><svg viewBox="0 0 24 24" aria-hidden="true" style="animation-duration:' + rnd(2.5, 4.5).toFixed(1) +
+           's"><path d="' + HEART + '" fill="' + c + '"/></svg></div>';
+    }
+    $(idCont).innerHTML = h;
+  }
+  baloane("hSpate", 21, false);
+  baloane("hFata", 8, true);
+
+  // inimioare transparente in butoanele din meniu
+  function inimiButon(btn) {
+    const marimi = [8, 12, 16, 20, 26, 10, 14, 22, 18].sort(() => Math.random() - 0.5);
+    let h = "";
+    marimi.forEach((s, i) => {
+      h += '<svg class="m" viewBox="0 0 24 24" aria-hidden="true" style="left:' + (3 + i * 10.5 + rnd(-2, 2)).toFixed(1) +
+           '%;top:' + Math.round(rnd(4, Math.max(5, 56 - s))) + 'px;width:' + s + 'px;height:' + s +
+           'px;opacity:' + rnd(0.14, 0.24).toFixed(2) + '"><path d="' + HEART + '" fill="#fff"/></svg>';
+    });
+    btn.insertAdjacentHTML("afterbegin", h);
+  }
+  ["bStart", "bOptiuni", "bExit"].forEach(id => inimiButon($(id)));
 
   // ---------- ecrane ----------
   function arata(id) {
     ["menu", "options", "joc"].forEach(e => $(e).classList.toggle("activ", e === id));
-    if (id === "menu") actualizeazaMeniu();
+    if (id === "menu") $("caption").textContent = scor > 0 ? "SCOR SALVAT: " + scor : "";
     if (id === "options") actualizeazaOptiuni();
     if (id !== "joc") document.body.style.backgroundColor = "#8b0a2a";
   }
-  function actualizeazaMeniu() {
-    $("caption").textContent = scor > 0 ? "Continuă · scor salvat: " + scor : "";
-  }
 
-  // ---------- muzica ----------
-  const muzica = $("muzica");
+  // ---------- butonul de muzica din joc ----------
   const iconSunet = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6" stroke="#fff" stroke-width="2" fill="none"/></svg>';
   const iconMut = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" fill="none"/></svg>';
-  function aplicaMuzica() {
-    muzica.volume = setari.volum / 100;
-    $("muzicaBtn").innerHTML = (setari.muzica && !muzica.paused) ? iconSunet : iconMut;
-  }
-  function startMuzica() {
-    muzica.volume = setari.volum / 100;
-    if (setari.muzica) { const p = muzica.play(); if (p && p.catch) p.catch(() => {}); }
-    else muzica.pause();
-    setTimeout(aplicaMuzica, 200);
-  }
+  function iconMuzica() { $("muzicaBtn").innerHTML = setari.muzica ? iconSunet : iconMut; }
   $("muzicaBtn").addEventListener("click", (e) => {
     e.stopPropagation();
-    setari.muzica = !setari.muzica;
-    salveaza(); startMuzica();
+    setari.muzica = !setari.muzica; salveaza(); iconMuzica(); muzicaPorneste(); sfx("toggle"); haptic();
   });
 
   // ---------- meniu ----------
+  $("bStart").addEventListener("click", () => {
+    audioCtx(); haptic(); sfx("start");
+    arata("joc"); muzicaPorneste(); iconMuzica(); culoareNoua(); pozaRandom(); $("nr").textContent = scor;
+  });
+  $("bOptiuni").addEventListener("click", () => { audioCtx(); haptic(); sfx("click"); arata("options"); });
+
   let fugi = 0;
-  $("bStart").addEventListener("click", () => { haptic(); arata("joc"); startMuzica(); culoareNoua(); pozaRandom(); $("nr").textContent = scor; });
-  $("bOptiuni").addEventListener("click", () => { haptic(); arata("options"); });
   $("bExit").addEventListener("click", () => {
-    haptic();
+    audioCtx(); haptic();
     fugi++;
-    const b = $("bExit");
+    const w = $("wExit");
     if (fugi <= 3) {
-      b.style.transform = "translate(" + (Math.random() * 120 - 60) + "px," + (Math.random() * 100 - 50) + "px) rotate(" + (Math.random() * 20 - 10) + "deg)";
+      sfx("boing");
+      w.style.transform = "translate(" + rnd(-60, 60).toFixed(0) + "px," + rnd(-50, 50).toFixed(0) + "px) rotate(" + rnd(-10, 10).toFixed(0) + "deg)";
     } else {
-      fugi = 0; b.style.transform = "";
-      $("mExit").classList.add("activ");
+      fugi = 0; w.style.transform = "";
+      sfx("exit"); $("mExit").classList.add("activ");
     }
   });
-  $("mExitOk").addEventListener("click", () => { $("mExit").classList.remove("activ"); haptic(); });
+  $("mExitOk").addEventListener("click", () => { $("mExit").classList.remove("activ"); haptic(); sfx("back"); });
+
+  // ---------- fun facts ----------
+  let ultimulFact = -1;
+  function factNou() {
+    let i;
+    if (FUN_FACTS.length < 2) i = 0;
+    else do { i = Math.floor(Math.random() * FUN_FACTS.length); } while (i === ultimulFact);
+    ultimulFact = i;
+    $("ftText").textContent = FUN_FACTS[i];
+  }
+  $("bInfo").addEventListener("click", () => { audioCtx(); haptic(); sfx("chime"); factNou(); $("mInfo").classList.add("activ"); });
+  $("tablou").addEventListener("click", () => { haptic(); sfx("chime"); factNou(); });
+  $("iClose").addEventListener("click", () => { $("mInfo").classList.remove("activ"); haptic(); sfx("back"); });
 
   // ---------- optiuni ----------
+  function actualizeazaVolum() { $("oVolum").style.setProperty("--p", setari.volum + "%"); }
   function actualizeazaOptiuni() {
-    $("oMuzica").textContent = setari.muzica ? "Pornită" : "Oprită";
+    $("oMuzica").textContent = setari.muzica ? "PORNITA" : "OPRITA";
     $("oMuzica").classList.toggle("sel", setari.muzica);
-    $("oVolum").value = setari.volum;
+    $("oEfecte").textContent = setari.efecte ? "PORNITE" : "OPRITE";
+    $("oEfecte").classList.toggle("sel", setari.efecte);
+    $("oVolum").value = setari.volum; actualizeazaVolum();
     document.querySelectorAll("#oVib button").forEach(b => b.classList.toggle("sel", b.dataset.v === setari.vibratii));
-    $("oScor").textContent = "Scor actual: " + scor;
+    $("oScor").textContent = "SCOR ACTUAL: " + scor;
   }
-  $("oMuzica").addEventListener("click", () => { setari.muzica = !setari.muzica; salveaza(); startMuzica(); actualizeazaOptiuni(); });
-  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); muzica.volume = setari.volum / 100; salveaza(); });
+  $("oMuzica").addEventListener("click", () => { setari.muzica = !setari.muzica; salveaza(); muzicaPorneste(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
+  $("oEfecte").addEventListener("click", () => { setari.efecte = !setari.efecte; salveaza(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
+  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); actualizeazaVolum(); volumNativ(); salveaza(); });
   document.querySelectorAll("#oVib button").forEach(b => b.addEventListener("click", () => {
-    setari.vibratii = b.dataset.v; salveaza(); actualizeazaOptiuni(); haptic();
+    setari.vibratii = b.dataset.v; salveaza(); actualizeazaOptiuni(); haptic(); sfx("toggle");
   }));
-  $("oReset").addEventListener("click", () => $("mReset").classList.add("activ"));
-  $("mResetNu").addEventListener("click", () => $("mReset").classList.remove("activ"));
-  $("mResetDa").addEventListener("click", () => { scor = 0; salveaza(); $("mReset").classList.remove("activ"); actualizeazaOptiuni(); });
-  $("inapoiOpt").addEventListener("click", () => { haptic(); arata("menu"); });
-  $("inapoiJoc").addEventListener("click", (e) => { e.stopPropagation(); haptic(); arata("menu"); });
+  $("oReset").addEventListener("click", () => { sfx("click"); haptic(); $("mReset").classList.add("activ"); });
+  $("mResetNu").addEventListener("click", () => { sfx("back"); haptic(); $("mReset").classList.remove("activ"); });
+  $("mResetDa").addEventListener("click", () => { scor = 0; salveaza(); sfx("reset"); haptic(); $("mReset").classList.remove("activ"); actualizeazaOptiuni(); });
+  $("inapoiOpt").addEventListener("click", () => { haptic(); sfx("back"); arata("menu"); });
+  $("inapoiJoc").addEventListener("click", (e) => { e.stopPropagation(); haptic(); sfx("back"); arata("menu"); });
 
   // ---------- joc ----------
   const img = $("poza");
   let culoareCurenta = -1;
   img.onerror = () => {
     document.body.insertAdjacentHTML("beforeend",
-      '<p style="color:#fff;padding:20px;position:fixed;top:100px;margin:0;z-index:60">Nu găsesc poza: ' + img.src + '</p>');
+      '<p style="color:#fff;padding:20px;position:fixed;top:100px;margin:0;z-index:60;font-size:9px;line-height:1.8">NU GASESC POZA: ' + img.src + '</p>');
   };
   function pozaRandom() {
     img.src = poze[Math.floor(Math.random() * poze.length)];
@@ -317,16 +443,16 @@
     }
   }
   $("joc").addEventListener("click", (e) => {
-    if (setari.muzica && muzica.paused) { const p = muzica.play(); if (p && p.catch) p.catch(() => {}); setTimeout(aplicaMuzica, 200); }
     scor++;
     $("nr").textContent = scor;
     salveaza();
     const s = $("scor"); s.classList.remove("bate"); void s.offsetWidth; s.classList.add("bate");
-    culoareNoua(); pozaRandom(); inimioare(e.clientX, e.clientY); haptic();
+    culoareNoua(); pozaRandom(); inimioare(e.clientX, e.clientY); haptic(); sfx("tap");
   });
 
-  actualizeazaMeniu();
-  aplicaMuzica();
+  arata("menu");
+  iconMuzica();
+  volumNativ();
 </script>
 </body>
 </html>
