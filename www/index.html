@@ -18,7 +18,7 @@
   button, input { font-family: inherit; }
   .ecran { position: fixed; inset: 0; display: none; }
   .ecran.activ { display: block; }
-  #menu, #options { background: linear-gradient(170deg, #3a0a1e, #8b0a2a); }
+  #menu, #options, #magazin { background: linear-gradient(170deg, #3a0a1e, #8b0a2a); }
 
   /* ---------- butoane pixelate ---------- */
   .w { filter: drop-shadow(0 6px 0 #2a0716); display: inline-block; transition: transform 0.25s ease; }
@@ -122,6 +122,21 @@
   .panou .tx { font-size: 10px; line-height: 2; min-height: 160px; display: flex; align-items: center; justify-content: center; }
   .panou .ind { font-size: 7px; line-height: 1.8; color: #ffd6e0; margin-top: 12px; }
   #iClose { position: absolute; right: 0; top: -60px; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
+  #scor { pointer-events: none; }
+  #scor svg { vertical-align: middle; margin-right: 6px; }
+  #magazin h1 { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 80px); margin: 0; text-align: center; font-size: 14px; }
+  #listaMag { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 120px); bottom: 0; overflow-y: auto; padding: 0 20px 40px; }
+  .card { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px; border: 3px solid #fff; background: rgba(0,0,0,0.25); }
+  .card .ic { width: 44px; height: 44px; flex: none; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; }
+  .card .nm { font-size: 9px; line-height: 1.5; }
+  .card .ds { font-size: 7px; color: #ffd6e0; margin: 6px 0; line-height: 1.6; }
+  .pip { width: 10px; height: 10px; display: inline-block; margin-right: 3px; background: rgba(255,255,255,0.2); }
+  .pip.on { background: #ffd166; }
+  .bt.g { background: linear-gradient(#ffd166 0 50%, #e8a010 50% 100%); color: #5c0f2a; text-shadow: none; }
+  .bt.k { background: linear-gradient(#6b5a63 0 50%, #4d3f47 50% 100%); }
+  .bt.pret { width: 86px; height: 44px; font-size: 9px; }
+  .teaser { font-size: 8px; color: #ffd6e0; text-align: center; line-height: 1.9; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -175,9 +190,9 @@
       </div>
     </div>
     <div class="rand">
-      <div class="et">SCOR</div>
+      <div class="et">PROGRES</div>
       <div id="oScor" style="font-size:9px;margin-bottom:12px;color:#ffd6e0"></div>
-      <button class="reset" id="oReset">RESETEAZA SCORUL</button>
+      <button class="reset" id="oReset">RESETEAZA PROGRESUL</button>
       <div class="mic2">ITI CERE CONFIRMARE INAINTE.</div>
     </div>
   </div>
@@ -188,9 +203,22 @@
   <div class="w" style="position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6">
     <button class="bt x mic" id="inapoiJoc" aria-label="Inapoi la meniu"><span>=</span></button>
   </div>
-  <div id="scor">SCOR: <span id="nr">0</span></div>
-  <div id="cadru"><img id="poza" alt=""></div>
+  <canvas id="cv"></canvas>
+  <div id="scor"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#f59e0b" stroke-width="1.5"/><path d="M12 16s-3.2-2-3.2-4.4a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.4-3.2 4.4-3.2 4.4z" fill="#e11d48"/></svg><span id="nr">0</span></div>
+  <div class="w" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6">
+    <button class="bt g mic" id="bMag" aria-label="Magazin"><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h3l2 11h10l2-8H7" stroke="#5c0f2a" stroke-width="2.4" fill="none"/><circle cx="10" cy="19" r="1.8" fill="#5c0f2a"/><circle cx="17" cy="19" r="1.8" fill="#5c0f2a"/></svg></span></button>
+  </div>
   <button id="muzicaBtn" aria-label="Muzica"></button>
+</section>
+
+<!-- MAGAZIN -->
+<section id="magazin" class="ecran">
+  <div class="w" style="position:absolute;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6">
+    <button class="bt x mic" id="inapoiMag" aria-label="Inapoi la joc"><span>&lt;</span></button>
+  </div>
+  <div id="scorM" class="px" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 30px);text-align:center;font-size:16px;text-shadow:3px 3px 0 #ff4d79"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#f59e0b" stroke-width="1.5"/><path d="M12 16s-3.2-2-3.2-4.4a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.4-3.2 4.4-3.2 4.4z" fill="#e11d48"/></svg><span id="nrM" style="margin-left:6px">0</span></div>
+  <h1>MAGAZIN</h1>
+  <div id="listaMag"></div>
 </section>
 
 <!-- FUN FACTS -->
@@ -219,8 +247,8 @@
 <!-- RESET SCOR -->
 <div class="modal" id="mReset">
   <div class="caseta">
-    <div class="t">RESETEZI SCORUL?</div>
-    <div class="p">SCORUL REVINE LA 0.</div>
+    <div class="t">RESETEZI PROGRESUL?</div>
+    <div class="p">BANUTII SI UPGRADE-URILE REVIN LA 0.</div>
     <div class="duo">
       <div class="w" style="flex:1"><button class="bt o jum" id="mResetNu"><span>NU</span></button></div>
       <div class="w" style="flex:1"><button class="bt s jum" id="mResetDa"><span>DA</span></button></div>
@@ -250,14 +278,19 @@
 
   // ---------- setari salvate ----------
   let scor = 0;
+  let upg = { val: 0, auto: 0, lucky: 0, spark: 0 };
+  let stats = { taps: 0, bounces: 0 };
   let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true };
   try {
     scor = parseInt(localStorage.getItem("scor") || "0", 10) || 0;
     const s = JSON.parse(localStorage.getItem("setari") || "null");
     if (s) setari = Object.assign(setari, s);
+    upg = Object.assign(upg, JSON.parse(localStorage.getItem("upg") || "{}"));
+    stats = Object.assign(stats, JSON.parse(localStorage.getItem("stats") || "{}"));
   } catch (e) {}
   function salveaza() {
-    try { localStorage.setItem("scor", scor); localStorage.setItem("setari", JSON.stringify(setari)); } catch (e) {}
+    try { localStorage.setItem("scor", scor); localStorage.setItem("setari", JSON.stringify(setari));
+      localStorage.setItem("upg", JSON.stringify(upg)); localStorage.setItem("stats", JSON.stringify(stats)); } catch (e) {}
   }
 
   // ---------- punte spre partea nativa (vibratii + muzica) ----------
@@ -308,6 +341,10 @@
       case "chime": ton(988, 0.1, "triangle", 0.25); ton(1319, 0.18, "triangle", 0.25, null, 0.09); break;
       case "toggle": ton(800, 0.05); break;
       case "reset": ton(500, 0.22, "sawtooth", 0.12, 120); break;
+      case "bounce": ton(190, 0.09, "sine", 0.2, 90); break;
+      case "coin": ton(1319, 0.06); ton(1760, 0.1, "square", 0.14, null, 0.05); break;
+      case "buy": [660, 880, 1175].forEach((f, i) => ton(f, 0.09, "square", 0.14, null, i * 0.07)); break;
+      case "nope": ton(210, 0.13, "sine", 0.2, 150); break;
     }
   }
 
@@ -352,10 +389,12 @@
   // ---------- ecrane ----------
   function arata(id) {
     inJoc = (id === "joc"); volumNativ();
-    ["menu", "options", "joc"].forEach(e => $(e).classList.toggle("activ", e === id));
-    if (id === "menu") $("caption").textContent = scor > 0 ? "SCOR SALVAT: " + scor : "";
+    ["menu", "options", "joc", "magazin"].forEach(e => $(e).classList.toggle("activ", e === id));
+    if (id === "menu") $("caption").textContent = scor > 0 ? "BANUTI: " + scor : "";
     if (id === "options") actualizeazaOptiuni();
-    if (id !== "joc") document.body.style.backgroundColor = "#8b0a2a";
+    document.body.style.backgroundColor = (id === "joc" && culoareCurenta >= 0) ? culori[culoareCurenta] : "#8b0a2a";
+    if (id === "magazin") randeazaMagazin();
+    if (id === "joc") startJoc(); else stopJoc();
   }
 
   // ---------- butonul de muzica din joc ----------
@@ -411,7 +450,7 @@
     $("oEfecte").classList.toggle("sel", setari.efecte);
     $("oVolum").value = setari.volum; actualizeazaVolum();
     document.querySelectorAll("#oVib button").forEach(b => b.classList.toggle("sel", b.dataset.v === setari.vibratii));
-    $("oScor").textContent = "SCOR ACTUAL: " + scor;
+    $("oScor").textContent = "BANUTI: " + scor;
   }
   $("oMuzica").addEventListener("click", () => { setari.muzica = !setari.muzica; salveaza(); muzicaPorneste(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
   $("oEfecte").addEventListener("click", () => { setari.efecte = !setari.efecte; salveaza(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
@@ -422,20 +461,39 @@
   }));
   $("oReset").addEventListener("click", () => { sfx("click"); haptic(); $("mReset").classList.add("activ"); });
   $("mResetNu").addEventListener("click", () => { sfx("back"); haptic(); $("mReset").classList.remove("activ"); });
-  $("mResetDa").addEventListener("click", () => { scor = 0; salveaza(); sfx("reset"); haptic(); $("mReset").classList.remove("activ"); actualizeazaOptiuni(); });
+  $("mResetDa").addEventListener("click", () => { scor = 0; upg = { val: 0, auto: 0, lucky: 0, spark: 0 }; salveaza(); sfx("reset"); haptic(); $("mReset").classList.remove("activ"); actualizeazaOptiuni(); });
   $("inapoiOpt").addEventListener("click", () => { haptic(); sfx("back"); arata("menu"); });
   $("inapoiJoc").addEventListener("click", (e) => { e.stopPropagation(); haptic(); sfx("back"); arata("menu"); });
 
-  // ---------- joc ----------
-  const img = $("poza");
-  let culoareCurenta = -1;
-  img.onerror = () => {
-    document.body.insertAdjacentHTML("beforeend",
-      '<p style="color:#fff;padding:20px;position:fixed;top:100px;margin:0;z-index:60;font-size:9px;line-height:1.8">NU GASESC POZA: ' + img.src + '</p>');
-  };
-  function pozaRandom() {
-    img.src = poze[Math.floor(Math.random() * poze.length)];
-    img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop");
+  // ---------- joc: inima cu fizica ----------
+  const cv = $("cv"), cx = cv.getContext("2d");
+  const P2D = new Path2D(HEART);
+  let W = 0, H = 0, TOP = 110, jocActiv = false, raf = 0, tPrev = 0, initiat = false;
+  const hrt = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, s: 160, sqx: 0, sqy: 0, drag: false };
+  let foto = null, culoareCurenta = -1, ultimulBounce = 0, ultimaScanteie = 0, g = null;
+  const particule = [], popups = [];
+
+  const sonda = document.createElement("div");
+  sonda.style.cssText = "position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px)";
+  document.body.appendChild(sonda);
+
+  function dimensioneaza() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    TOP = sonda.offsetHeight + 74;
+    hrt.s = Math.min(W * 0.42, H * 0.22);
+  }
+  const lim = () => { const R = hrt.s * 0.45; return { R, L: 10 + R, Rt: W - 10 - R, T: TOP + R, B: H - 20 - R }; };
+
+  function hud(bate) {
+    $("nr").textContent = scor; $("nrM").textContent = scor;
+    if (bate) { const e = $("scor"); e.classList.remove("bate"); void e.offsetWidth; e.classList.add("bate"); }
+  }
+  function castiga(n, x, y, bonus) {
+    scor += n; salveaza(); hud(true);
+    popups.push({ x, y, t: 0, txt: "+" + n, c: bonus ? "#ffd166" : "#ffffff" });
   }
   function culoareNoua() {
     let c;
@@ -443,26 +501,210 @@
     culoareCurenta = c;
     document.body.style.backgroundColor = culori[c];
   }
+  function pozaRandom() {
+    const im = new Image();
+    im.onload = () => { foto = im; };
+    im.src = poze[Math.floor(Math.random() * poze.length)];
+  }
   function inimioare(x, y) {
     for (let k = 0; k < 3; k++) {
       const el = document.createElement("div");
       el.className = "zbor";
-      const s = 24 + Math.random() * 16;
+      const sz = 24 + Math.random() * 16;
       const cul = ["#ff4d79", "#ff8fab", "#ffffff", "#e11d48"][Math.floor(Math.random() * 4)];
-      el.innerHTML = '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true"><path d="' + HEART + '" fill="' + cul + '"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" aria-hidden="true"><path d="' + HEART + '" fill="' + cul + '"/></svg>';
       el.style.left = (x + (Math.random() * 80 - 40)) + "px";
       el.style.top = (y + (Math.random() * 30 - 15)) + "px";
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1200);
     }
   }
-  $("joc").addEventListener("click", (e) => {
-    scor++;
-    $("nr").textContent = scor;
-    salveaza();
-    const s = $("scor"); s.classList.remove("bate"); void s.offsetWidth; s.classList.add("bate");
-    culoareNoua(); pozaRandom(); inimioare(e.clientX, e.clientY); haptic(); sfx("tap");
+
+  // atingere pe inima
+  function tapInima() {
+    let n = 1 + upg.val, bonus = false;
+    if (Math.random() < upg.lucky * 0.05) { n *= 5; bonus = true; }
+    stats.taps++;
+    castiga(n, hrt.x, hrt.y - hrt.s * 0.5, bonus);
+    hrt.sqx = 0.14; hrt.sqy = 0.14;
+    culoareNoua(); pozaRandom(); haptic(); sfx(bonus ? "coin" : "tap");
+    inimioare(hrt.x, hrt.y);
+  }
+  // lovitura de perete
+  function lovit(v, eje, px, py) {
+    if (v < 140) return;
+    const acum = performance.now();
+    stats.bounces++;
+    const sq = Math.min(0.28, v / 2400);
+    if (eje === "x") { hrt.sqx = -sq; hrt.sqy = sq * 0.6; } else { hrt.sqy = -sq; hrt.sqx = sq * 0.6; }
+    const nrP = Math.min(10, Math.round(v / 90));
+    for (let i = 0; i < nrP; i++) {
+      particule.push({ x: px, y: py, vx: rnd(-170, 170), vy: rnd(-220, 60), l: 0.55,
+        c: ["#ffd166", "#ffffff", "#ff4d79"][i % 3], s: 4 + (i % 3) * 2 });
+    }
+    if (acum - ultimulBounce > 90) { ultimulBounce = acum; sfx("bounce"); if (v > 450) haptic(); }
+    if (upg.spark > 0 && v > 300 && acum - ultimaScanteie > 400) { ultimaScanteie = acum; castiga(upg.spark, px, py, false); }
+  }
+
+  function pas(dt) {
+    const k = Math.min(1, 14 * dt);
+    hrt.sqx -= hrt.sqx * k; hrt.sqy -= hrt.sqy * k;
+    if (!hrt.drag) {
+      const q = lim();
+      hrt.vy += 1000 * dt;
+      hrt.x += hrt.vx * dt; hrt.y += hrt.vy * dt; hrt.a += hrt.w * dt;
+      hrt.w -= hrt.w * Math.min(1, 0.8 * dt);
+      if (hrt.x < q.L) { hrt.x = q.L; if (hrt.vx < 0) { lovit(-hrt.vx, "x", 10, hrt.y); hrt.vx *= -0.78; hrt.w += hrt.vy * 0.0015; } }
+      else if (hrt.x > q.Rt) { hrt.x = q.Rt; if (hrt.vx > 0) { lovit(hrt.vx, "x", W - 10, hrt.y); hrt.vx *= -0.78; hrt.w -= hrt.vy * 0.0015; } }
+      if (hrt.y < q.T) { hrt.y = q.T; if (hrt.vy < 0) { lovit(-hrt.vy, "y", hrt.x, TOP); hrt.vy *= -0.78; } }
+      else if (hrt.y > q.B) {
+        hrt.y = q.B;
+        if (hrt.vy > 0) { lovit(hrt.vy, "y", hrt.x, H - 20); hrt.vy *= -0.72; if (Math.abs(hrt.vy) < 70) hrt.vy = 0; }
+        hrt.vx -= hrt.vx * Math.min(1, 1.2 * dt); hrt.w -= hrt.w * Math.min(1, 3 * dt);
+      }
+    }
+    for (let i = particule.length - 1; i >= 0; i--) {
+      const p = particule[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.l -= dt;
+      if (p.l <= 0) particule.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) { popups[i].t += dt; if (popups[i].t > 0.9) popups.splice(i, 1); }
+  }
+
+  function deseneaza() {
+    cx.clearRect(0, 0, W, H);
+    cx.save(); cx.setLineDash([8, 8]); cx.lineWidth = 4; cx.strokeStyle = "rgba(255,255,255,0.28)";
+    cx.strokeRect(10, TOP, W - 20, H - 20 - TOP); cx.restore();
+
+    const q = lim();
+    const inalt = Math.max(0, Math.min(1, (q.B - hrt.y) / Math.max(1, q.B - q.T)));
+    cx.fillStyle = "rgba(0,0,0," + (0.3 - 0.2 * inalt).toFixed(2) + ")";
+    cx.beginPath(); cx.ellipse(hrt.x, H - 26, q.R * (1 - 0.35 * inalt), 8 * (1 - 0.3 * inalt), 0, 0, 7); cx.fill();
+
+    cx.save();
+    cx.translate(hrt.x, hrt.y); cx.rotate(hrt.a);
+    const k = hrt.s / 16;
+    cx.scale(k * (1 + hrt.sqx), k * (1 + hrt.sqy)); cx.translate(-12, -13);
+    cx.lineJoin = "round";
+    cx.lineWidth = 2.6; cx.strokeStyle = "#5c0f2a"; cx.stroke(P2D);
+    cx.save(); cx.clip(P2D);
+    if (foto && foto.complete && foto.naturalWidth) {
+      const sc = Math.max(16 / foto.naturalWidth, 16 / foto.naturalHeight);
+      const dw = foto.naturalWidth * sc, dh = foto.naturalHeight * sc;
+      cx.drawImage(foto, 12 - dw / 2, 13 - dh / 2, dw, dh);
+    } else {
+      const gr = cx.createLinearGradient(4, 5, 20, 21);
+      gr.addColorStop(0, "#ffd6e0"); gr.addColorStop(1, "#ff4d79");
+      cx.fillStyle = gr; cx.fillRect(0, 0, 24, 24);
+    }
+    cx.restore();
+    cx.lineWidth = 1.2; cx.strokeStyle = "#ffffff"; cx.stroke(P2D);
+    cx.lineWidth = 1.1; cx.lineCap = "round"; cx.strokeStyle = "rgba(255,255,255,0.75)";
+    cx.beginPath(); cx.moveTo(6.1, 9.6); cx.quadraticCurveTo(6.5, 7.7, 8.7, 7.3); cx.stroke();
+    cx.restore();
+
+    particule.forEach(p => { cx.globalAlpha = Math.min(1, p.l * 2.5); cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s); });
+    cx.globalAlpha = 1;
+    cx.font = "14px PS2P, monospace"; cx.textAlign = "center";
+    popups.forEach(p => {
+      cx.globalAlpha = Math.max(0, 1 - p.t / 0.9);
+      const y = p.y - 50 * p.t;
+      cx.fillStyle = "#5c0f2a"; cx.fillText(p.txt, p.x + 2, y + 2);
+      cx.fillStyle = p.c; cx.fillText(p.txt, p.x, y);
+    });
+    cx.globalAlpha = 1;
+  }
+
+  function bucla(t) {
+    if (!jocActiv) return;
+    const dt = Math.min(0.033, (t - tPrev) / 1000 || 0.016);
+    tPrev = t;
+    pas(dt); deseneaza();
+    raf = requestAnimationFrame(bucla);
+  }
+  function startJoc() {
+    dimensioneaza();
+    if (!initiat) { initiat = true; hrt.x = W / 2; hrt.y = H * 0.38; hrt.vx = rnd(-160, 160); hrt.vy = -150; }
+    hud(false);
+    jocActiv = true; tPrev = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(bucla);
+  }
+  function stopJoc() { jocActiv = false; cancelAnimationFrame(raf); }
+
+  // prins, aruncat sau atins
+  const pozitie = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener("pointerdown", (e) => {
+    const p = pozitie(e);
+    if (Math.hypot(p.x - hrt.x, p.y - hrt.y) < hrt.s * 0.55) {
+      try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      const t = performance.now();
+      g = { ox: hrt.x - p.x, oy: hrt.y - p.y, t0: t, sx: p.x, sy: p.y, moved: false, pts: [{ x: p.x, y: p.y, t }] };
+      hrt.drag = true; hrt.vx = 0; hrt.vy = 0;
+    } else { inimioare(e.clientX, e.clientY); sfx("click"); }
   });
+  cv.addEventListener("pointermove", (e) => {
+    if (!g) return;
+    const p = pozitie(e), t = performance.now();
+    if (Math.hypot(p.x - g.sx, p.y - g.sy) > 10) g.moved = true;
+    if (g.moved) {
+      const q = lim();
+      hrt.x = Math.max(q.L, Math.min(q.Rt, p.x + g.ox));
+      hrt.y = Math.max(q.T, Math.min(q.B, p.y + g.oy));
+    }
+    g.pts.push({ x: p.x, y: p.y, t });
+    while (g.pts.length > 2 && t - g.pts[0].t > 90) g.pts.shift();
+  });
+  function elibereaza() {
+    if (!g) return;
+    const t = performance.now();
+    if (!g.moved && t - g.t0 < 350) { tapInima(); hrt.vy = -180; }
+    else if (g.pts.length > 1) {
+      const a = g.pts[0], b = g.pts[g.pts.length - 1];
+      const d = Math.max(0.016, (b.t - a.t) / 1000);
+      const lim2 = (v) => Math.max(-2200, Math.min(2200, v));
+      hrt.vx = lim2((b.x - a.x) / d); hrt.vy = lim2((b.y - a.y) / d); hrt.w = hrt.vx * 0.003;
+    }
+    hrt.drag = false; g = null;
+  }
+  cv.addEventListener("pointerup", elibereaza);
+  cv.addEventListener("pointercancel", elibereaza);
+
+  // ---------- magazin ----------
+  const UPG = [
+    { k: "val", nume: "MAI MULTI BANUTI", desc: "+1 BANUT / ATINGERE", max: 10, baza: 20 },
+    { k: "auto", nume: "BANUTI AUTOMATE", desc: "+1 BANUT LA 5 SEC", max: 10, baza: 40 },
+    { k: "lucky", nume: "MONEDA NOROCOASA", desc: "+5% SANSA DE BONUS x5", max: 5, baza: 100 },
+    { k: "spark", nume: "SCANTEI DE BANUTI", desc: "BANUTI CAND LOVESTE PERETELE", max: 5, baza: 150 }
+  ];
+  const pret = (u) => Math.round(u.baza * Math.pow(1.6, upg[u.k]));
+  const COINSM = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b45309" stroke-width="2"/></svg>';
+  function randeazaMagazin() {
+    let h = "";
+    UPG.forEach(u => {
+      const niv = upg[u.k], plin = niv >= u.max, p = pret(u);
+      let pips = ""; for (let i = 0; i < u.max; i++) pips += '<span class="pip' + (i < niv ? " on" : "") + '"></span>';
+      const buton = plin
+        ? '<div class="w"><button class="bt k pret" disabled><span>MAX</span></button></div>'
+        : '<div class="w"><button class="bt ' + (scor >= p ? "g" : "k") + ' pret" data-k="' + u.k + '"><span>' + p + ' ' + COINSM + '</span></button></div>';
+      h += '<div class="card"><div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="' + HEART + '" fill="#ff8fab"/></svg></div>' +
+           '<div style="flex:1;min-width:0"><div class="nm">' + u.nume + '</div><div class="ds">' + u.desc + '</div><div>' + pips + '</div></div>' + buton + '</div>';
+    });
+    h += '<div class="teaser">STILURI SI TROFEE CURAND</div>';
+    $("listaMag").innerHTML = h;
+    hud(false);
+  }
+  $("listaMag").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    const u = UPG.find(x => x.k === b.dataset.k), p = pret(u);
+    if (scor < p) { sfx("nope"); haptic(); return; }
+    scor -= p; upg[u.k]++; salveaza(); sfx("buy"); haptic(); randeazaMagazin();
+  });
+  $("bMag").addEventListener("click", () => { haptic(); sfx("click"); arata("magazin"); });
+  $("inapoiMag").addEventListener("click", () => { haptic(); sfx("back"); arata("joc"); });
+
+  // banuti care vin singuri (upgrade-ul BANUTI AUTOMATE)
+  setInterval(() => { if (upg.auto > 0) { scor += upg.auto; salveaza(); hud(false); } }, 5000);
 
   arata("menu");
   iconMuzica();
