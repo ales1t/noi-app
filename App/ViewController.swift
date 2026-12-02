@@ -2,8 +2,10 @@ import UIKit
 import WebKit
 import AVFoundation
 
-class ViewController: UIViewController {
+class ViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
+    private let soft = UIImpactFeedbackGenerator(style: .soft)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -12,6 +14,8 @@ class ViewController: UIViewController {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        // Canal prin care pagina cere vibratii
+        config.userContentController.add(self, name: "haptic")
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -30,12 +34,27 @@ class ViewController: UIViewController {
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
 
+        soft.prepare()
+        medium.prepare()
+
         // Muzica poate continua si cand iese din aplicatie
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
 
         if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "www") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard message.name == "haptic", let tip = message.body as? String else { return }
+        if tip == "medium" {
+            medium.impactOccurred()
+            medium.prepare()
+        } else {
+            soft.impactOccurred()
+            soft.prepare()
         }
     }
 
