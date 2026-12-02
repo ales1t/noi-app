@@ -6,8 +6,15 @@ class ViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
     private let soft = UIImpactFeedbackGenerator(style: .soft)
     private let medium = UIImpactFeedbackGenerator(style: .medium)
+
+    // Muzica de fundal
     private var player: AVAudioPlayer?
     private var volum: Float = 0.6
+    private var eraPornita = false
+
+    // Efecte sonore (cate 3 playere pentru fiecare, ca sa mearga apasari rapide)
+    private var sfxPlayers: [String: [AVAudioPlayer]] = [:]
+    private var sfxIndex: [String: Int] = [:]
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -16,9 +23,10 @@ class ViewController: UIViewController, WKScriptMessageHandler {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        // Canale prin care pagina cere vibratii si controleaza muzica
+        // Canale prin care pagina cere vibratii, muzica si efecte sonore
         config.userContentController.add(self, name: "haptic")
         config.userContentController.add(self, name: "music")
+        config.userContentController.add(self, name: "sfx")
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -40,11 +48,10 @@ class ViewController: UIViewController, WKScriptMessageHandler {
         soft.prepare()
         medium.prepare()
 
-        // Muzica poate continua si cand iese din aplicatie
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
 
-        // Muzica se reda nativ, ca volumul sa poata fi reglat de pe iPhone
+        // Muzica se reda nativ, ca volumul sa poata fi reglat
         if let muzicaUrl = Bundle.main.url(forResource: "muzica", withExtension: "mp3", subdirectory: "www") {
             player = try? AVAudioPlayer(contentsOf: muzicaUrl)
             player?.numberOfLoops = -1
@@ -52,16 +59,47 @@ class ViewController: UIViewController, WKScriptMessageHandler {
             player?.prepareToPlay()
         }
 
+        // Efectele sonore (generate in Sfx.swift)
+        for (nume, b64) in SfxData.base64 {
+            guard let data = Data(base64Encoded: b64) else { continue }
+            var lista: [AVAudioPlayer] = []
+            for _ in 0..<3 {
+                if let p = try? AVAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue) {
+                    p.volume = 1.0
+                    p.prepareToPlay()
+                    lista.append(p)
+                }
+            }
+            sfxPlayers[nume] = lista
+        }
+
+        // Muzica se opreste cand telefonul e stins sau aplicatia iese in fundal
+        NotificationCenter.default.addObserver(self, selector: #selector(aplicatiaPlecata),
+                                               name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(aplicatiaRevenita),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
+
         if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "www") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
+    }
+
+    @objc private func aplicatiaPlecata() {
+        eraPornita = player?.isPlaying ?? false
+        player?.pause()
+    }
+
+    @objc private func aplicatiaRevenita() {
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if eraPornita { player?.play() }
     }
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         guard let cmd = message.body as? String else { return }
 
-        if message.name == "haptic" {
+        switch message.name {
+        case "haptic":
             if cmd == "medium" {
                 medium.impactOccurred()
                 medium.prepare()
@@ -69,15 +107,24 @@ class ViewController: UIViewController, WKScriptMessageHandler {
                 soft.impactOccurred()
                 soft.prepare()
             }
-        } else if message.name == "music" {
+        case "music":
             if cmd == "play" {
                 if let p = player, !p.isPlaying { p.play() }
             } else if cmd == "pause" {
                 player?.pause()
             } else if cmd.hasPrefix("vol:"), let v = Float(cmd.dropFirst(4)) {
                 volum = max(0, min(1, v))
-                player?.volume = volum
+                player?.setVolume(volum, fadeDuration: 0.3)
             }
+        case "sfx":
+            guard let lista = sfxPlayers[cmd], !lista.isEmpty else { return }
+            let i = (sfxIndex[cmd] ?? 0) % lista.count
+            sfxIndex[cmd] = i + 1
+            let p = lista[i]
+            p.currentTime = 0
+            p.play()
+        default:
+            break
         }
     }
 
