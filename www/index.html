@@ -235,20 +235,11 @@
      Poti adauga cate vrei. Scrie fara diacritice, ca sa se vada bine.
      ===================================================================== */
   const FUN_FACTS = [
-    "CU OCAZIA ANIVERSARII NOASTRE DE UN AN TI-AM FACUT ACEST JOC PENTRU CA TE IUBESC",
-    "SULICA CHIAR E O PERSOANA REALA",
-    "NU EXISTA FATA MAI FRUMOASA DECAT TINE",
-    "IN MAI PUTIN DE UN AN NE-AM TRIMIS PESTE 7700 DE POZE SI GIF-URI,IN MEDIE SUNT UNDEVA LA 21 TRIMISE PE ZI",
-    "CAFEA LIDL 3 LEI",
-    "CE JOC FAIN! - SPUNE LORENA",
-    "CE JOC NASPA! - SPUNE SULICA",
-    "IN FIECARE LINIE DE COD A ACESTUI JOC APARE CATE O INIMA",
-    "NU ESTE VORBA DE CAT DE MULT DARUIM, CI DESPRE CATA DRAGOSTE PUNEM IN CEEA CE DARUIM. - MAICA TEREZA",
-    "IUBIREA ESTE CA UN COPIL CARE TANJESTE DUPA TOT CE POATE ATINGE. - WILLIAM SHAKESPEARE",
-    "IUBIREA E MISTO :). - ALI",
-    "INIMA BATE DE APROXIMATIV 30-40 DE MILIOANE DE ORI PE AN, ANUL ACESTA , A MEA A FACUT-O DOAR PENTRU TINE",
-    "<3",
-    "LA MULTI ANI!:)"
+    "AICI VINE PRIMUL FUN FACT DESPRE VOI DOI.",
+    "AL DOILEA FUN FACT: INLOCUIESTE ACEST TEXT.",
+    "AL TREILEA FUN FACT: SCRIE CEVA DOAR DE-AL VOSTRU.",
+    "AL PATRULEA FUN FACT: O AMINTIRE AMUZANTA.",
+    "AL CINCILEA FUN FACT: O GLUMA DE-A VOASTRA."
   ];
 
   const poze = [ "poze/04.jpg", "poze/05.jpg", "poze/06.jpg", "poze/07.jpg", "poze/08.jpg", "poze/09.jpg", "poze/10.jpg", "poze/11.jpg", "poze/12.jpg", "poze/13.jpg", "poze/14.jpg", "poze/15.jpg", "poze/16.jpg", "poze/17.jpg", "poze/18.jpg", "poze/19.jpg", "poze/20.jpg", "poze/21.jpg", "poze/22.jpg", "poze/23.jpg", "poze/24.jpg", "poze/25.jpg", "poze/26.jpg", "poze/27.jpg", "poze/28.jpg", "poze/29.jpg", "poze/30.jpg", "poze/31.jpg", "poze/32.jpg", "poze/33.jpg", "poze/34.jpg", "poze/35.jpg", "poze/36.jpg", "poze/37.jpg", "poze/38.jpg", "poze/39.jpg", "poze/40.jpg", "poze/41.jpg", "poze/42.jpg", "poze/43.jpg", "poze/44.jpg", "poze/45.jpg", "poze/46.jpg", "poze/47.jpg", "poze/48.jpg", "poze/49.jpg", "poze/50.jpg", "poze/51.jpg", "poze/52.jpg", "poze/53.jpg", "poze/54.jpg", "poze/55.jpg", "poze/56.jpg", "poze/57.jpg", "poze/58.jpg", "poze/59.jpg", "poze/60.jpg", "poze/61.jpg", "poze/62.jpg", "poze/63.jpg", "poze/64.jpg", "poze/65.jpg", "poze/66.jpg", "poze/67.jpg", "poze/68.jpg", "poze/69.jpg", "poze/70.jpg", "poze/71.jpg", "poze/72.jpg", "poze/73.jpg", "poze/74.jpg", "poze/75.jpg", "poze/76.jpg", "poze/77.jpg", "poze/78.jpg", "poze/79.jpg", "poze/80.jpg", "poze/81.jpg", "poze/82.jpg", "poze/83.jpg" ];
@@ -277,7 +268,12 @@
     if (setari.vibratii === "oprit") return;
     nativ("haptic", setari.vibratii === "usor" ? "soft" : "medium");
   }
-  function volumNativ() { nativ("music", "vol:" + (setari.volum / 100).toFixed(2)); }
+  let inJoc = false, tVol = null;
+  // Muzica sta la volumul setat doar in joc; in meniu/optiuni etc. e mai incet
+  function volumNativ(plin) {
+    const v = (setari.volum / 100) * (plin || inJoc ? 1 : 0.35);
+    nativ("music", "vol:" + v.toFixed(2));
+  }
   function muzicaPorneste() { volumNativ(); nativ("music", setari.muzica ? "play" : "pause"); }
 
   // ---------- efecte sonore (sintetizate, stil 8-bit) ----------
@@ -301,7 +297,7 @@
     o.start(t); o.stop(t + dur + 0.03);
   }
   const PENTA = [523, 587, 659, 784, 880, 988, 1175];
-  function sfx(n) {
+  function sfxWeb(n) {
     switch (n) {
       case "click": ton(660, 0.07); break;
       case "back": ton(440, 0.06); ton(330, 0.09, "square", 0.16, null, 0.06); break;
@@ -313,6 +309,13 @@
       case "toggle": ton(800, 0.05); break;
       case "reset": ton(500, 0.22, "sawtooth", 0.12, 120); break;
     }
+  }
+
+  const areNativSfx = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.sfx);
+  function sfx(n) {
+    if (!setari.efecte) return;
+    if (areNativSfx) nativ("sfx", n === "tap" ? "tap" + Math.floor(Math.random() * 7) : n);
+    else sfxWeb(n);
   }
 
   // ---------- inimi decor ----------
@@ -348,6 +351,7 @@
 
   // ---------- ecrane ----------
   function arata(id) {
+    inJoc = (id === "joc"); volumNativ();
     ["menu", "options", "joc"].forEach(e => $(e).classList.toggle("activ", e === id));
     if (id === "menu") $("caption").textContent = scor > 0 ? "SCOR SALVAT: " + scor : "";
     if (id === "options") actualizeazaOptiuni();
@@ -411,7 +415,8 @@
   }
   $("oMuzica").addEventListener("click", () => { setari.muzica = !setari.muzica; salveaza(); muzicaPorneste(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
   $("oEfecte").addEventListener("click", () => { setari.efecte = !setari.efecte; salveaza(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
-  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); actualizeazaVolum(); volumNativ(); salveaza(); });
+  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); actualizeazaVolum(); volumNativ(true); salveaza(); });
+  $("oVolum").addEventListener("change", () => { clearTimeout(tVol); tVol = setTimeout(() => volumNativ(), 1200); });
   document.querySelectorAll("#oVib button").forEach(b => b.addEventListener("click", () => {
     setari.vibratii = b.dataset.v; salveaza(); actualizeazaOptiuni(); haptic(); sfx("toggle");
   }));
