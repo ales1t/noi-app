@@ -10,7 +10,7 @@
   html, body {
     margin: 0; height: 100%; overflow: hidden;
     font-family: "PS2P", "Courier New", monospace;
-    background-color: #8b0a2a; color: #fff;
+    background-color: var(--bg0, #8b0a2a); color: #fff;
     transition: background-color 1s ease;
     -webkit-tap-highlight-color: transparent;
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
@@ -18,7 +18,7 @@
   button, input { font-family: inherit; }
   .ecran { position: fixed; inset: 0; display: none; }
   .ecran.activ { display: block; }
-  #menu, #options, #magazin, #trofee { background: linear-gradient(170deg, #3a0a1e, #8b0a2a); }
+  #menu, #options, #magazin, #trofee { background: linear-gradient(170deg, var(--g1, #3a0a1e), var(--g2, #8b0a2a)); }
 
   /* ---------- butoane pixelate ---------- */
   .w { filter: drop-shadow(0 6px 0 #2a0716); display: inline-block; transition: transform 0.25s ease; }
@@ -137,8 +137,13 @@
   .bt.k { background: linear-gradient(#6b5a63 0 50%, #4d3f47 50% 100%); }
   .bt.pret { width: 86px; height: 44px; font-size: 9px; }
   .teaser { font-size: 8px; color: #ffd6e0; text-align: center; line-height: 1.9; margin-top: 10px; }
-  .rb { pointer-events: auto; }
-  #rTitlu { position: absolute; left: 63%; top: 6%; z-index: -1; opacity: 0.17; transform: rotate(14deg); pointer-events: none; }
+  .rb { pointer-events: none; opacity: 0.8; }
+  .rbw { display: flex; flex-direction: column; align-items: center; width: 100%; animation: sway 3s ease-in-out infinite alternate; }
+  .rbal { pointer-events: auto; width: 80px; height: 56px; display: flex; align-items: center; justify-content: center; }
+  .rbrosa { display: block; transform-origin: 50% 0; animation: pend 3.2s ease-in-out infinite alternate; }
+  .rbrosa svg { width: 27px; height: 38px; animation: none; display: block; transform: scaleY(-1); }
+  @keyframes pend { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  #rTitlu { position: absolute; left: 63%; top: 34%; z-index: -1; opacity: 0.3; transform: rotate(14deg); pointer-events: none; }
   #bTrofeeW { position: absolute; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); z-index: 4; }
   #listaTr { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 100px); bottom: 0; overflow-y: auto; padding: 0 20px 40px; }
   .card.bloc { opacity: 0.65; }
@@ -146,11 +151,24 @@
   .bara div { height: 100%; background: #ff8fab; }
   #toast { position: fixed; left: 24px; right: 24px; top: calc(env(safe-area-inset-top, 0px) + 70px); z-index: 90;
     display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 3px solid #ffd166; background: #2b0f1e;
-    box-shadow: 0 5px 0 #2a0716; transform: translateY(-200%); transition: transform 0.35s ease; pointer-events: none; }
-  #toast.arata { transform: translateY(0); }
+    box-shadow: 0 5px 0 #2a0716; pointer-events: none;
+    opacity: 0; visibility: hidden; transform: translateY(-40px);
+    transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s linear 0.35s; }
+  #toast.arata { transform: translateY(0); opacity: 1; visibility: visible; transition-delay: 0s; }
   #toast .tt { font-size: 9px; color: #ffd166; margin-bottom: 8px; }
   #toast .tx2 { font-size: 8px; line-height: 1.7; }
   .scrisoare { font-size: 9px; line-height: 2.1; margin: 16px 0 20px; color: #ffd6e0; text-align: left; max-height: 46vh; overflow-y: auto; }
+  .rozaAnim { position: fixed; z-index: 85; pointer-events: none; }
+  .rozaCap { position: fixed; left: 0; right: 0; z-index: 85; text-align: center; font-size: 10px; color: #ffd166;
+    text-shadow: 2px 2px 0 #2a0716; pointer-events: none; }
+  #gri { position: fixed; inset: 0; z-index: 45; display: none; opacity: 0; transition: opacity 0.8s ease;
+    background: rgba(70,70,75,0.28);
+    -webkit-backdrop-filter: grayscale(0.85) brightness(0.9); backdrop-filter: grayscale(0.85) brightness(0.9); }
+  #gri.activ { display: block; }
+  #gri.vizibil { opacity: 1; }
+  #griHint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 60px);
+    text-align: center; font-size: 8px; color: #fff; opacity: 0; transition: opacity 0.8s ease; }
+  #gri.hint-on #griHint { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -204,6 +222,11 @@
         <button data-v="mediu">MEDIU</button>
       </div>
     </div>
+    <div class="rand" id="rIndest" style="display:none">
+      <div class="et">INIMA INDESTRUCTIBILA</div>
+      <div class="seg"><button class="tg" id="oIndest">OPRITA</button></div>
+      <div class="mic2">INIMA NU SE MAI POATE SPARGE.</div>
+    </div>
     <div class="rand">
       <div class="et">PROGRES</div>
       <div id="oScor" style="font-size:9px;margin-bottom:12px;color:#ffd6e0"></div>
@@ -247,6 +270,9 @@
 </section>
 
 <div id="toast"></div>
+
+<!-- FUNDAL GRI CAND SE SPARGE INIMA -->
+<div id="gri"><div id="griHint">APASA PE ECRAN</div></div>
 
 <!-- INIMA SPARTA -->
 <div class="modal" id="mRupt">
@@ -324,10 +350,37 @@
   const SCRISOARE = "AICI VINE SCRISOAREA TA PENTRU EA.\n\nSCRIE AICI TOT CE VREI SA-I SPUI.";
 
   const poze = [ "poze/04.jpg", "poze/05.jpg", "poze/06.jpg", "poze/07.jpg", "poze/08.jpg", "poze/09.jpg", "poze/10.jpg", "poze/11.jpg", "poze/12.jpg", "poze/13.jpg", "poze/14.jpg", "poze/15.jpg", "poze/16.jpg", "poze/17.jpg", "poze/18.jpg", "poze/19.jpg", "poze/20.jpg", "poze/21.jpg", "poze/22.jpg", "poze/23.jpg", "poze/24.jpg", "poze/25.jpg", "poze/26.jpg", "poze/27.jpg", "poze/28.jpg", "poze/29.jpg", "poze/30.jpg", "poze/31.jpg", "poze/32.jpg", "poze/33.jpg", "poze/34.jpg", "poze/35.jpg", "poze/36.jpg", "poze/37.jpg", "poze/38.jpg", "poze/39.jpg", "poze/40.jpg", "poze/41.jpg", "poze/42.jpg", "poze/43.jpg", "poze/44.jpg", "poze/45.jpg", "poze/46.jpg", "poze/47.jpg", "poze/48.jpg", "poze/49.jpg", "poze/50.jpg", "poze/51.jpg", "poze/52.jpg", "poze/53.jpg", "poze/54.jpg", "poze/55.jpg", "poze/56.jpg", "poze/57.jpg", "poze/58.jpg", "poze/59.jpg", "poze/60.jpg", "poze/61.jpg", "poze/62.jpg", "poze/63.jpg", "poze/64.jpg", "poze/65.jpg", "poze/66.jpg", "poze/67.jpg", "poze/68.jpg", "poze/69.jpg", "poze/70.jpg", "poze/71.jpg", "poze/72.jpg", "poze/73.jpg", "poze/74.jpg", "poze/75.jpg", "poze/76.jpg", "poze/77.jpg", "poze/78.jpg", "poze/79.jpg", "poze/80.jpg", "poze/81.jpg", "poze/82.jpg", "poze/83.jpg" ];
-  const culori = ["#8b0a2a","#b0123a","#c2185b","#d81b60","#a4133c","#c9184a","#9d174d","#e11d48","#be123c","#880e4f","#d6336c","#b5179e"];
+  let culori = ["#8b0a2a","#b0123a","#c2185b","#d81b60","#a4133c","#c9184a","#9d174d","#e11d48","#be123c","#880e4f","#d6336c","#b5179e"];
   const HEART = "M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
   const $ = (id) => document.getElementById(id);
   const rnd = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- catalogul de stiluri (preturi si deblocari) ----------
+  const STIL = {
+    culoare: [
+      { k: "roz", nume: "ROZ", c: "#ff4d79", pret: 0 },
+      { k: "mov", nume: "MOV", c: "#a855f7", pret: 150 },
+      { k: "albastru", nume: "ALBASTRU", c: "#3b94f5", pret: 150 },
+      { k: "verde", nume: "VERDE", c: "#22c55e", trofeu: "t8" },   // se deblocheaza cu trofeul TOT TABLOUL
+      { k: "aur", nume: "AUR", c: "#ffd166", trofeu: "t13" }        // se deblocheaza cu trofeul BUCHETUL
+    ],
+    efect: [
+      { k: "scantei", nume: "SCANTEI", pret: 0 },
+      { k: "baloane", nume: "BALOANE COLORATE", pret: 200 },
+      { k: "confetti", nume: "CONFETTI", pret: 350 }
+    ],
+    fundal: [
+      { k: "roz", nume: "ROZ", pret: 0, grad: ["#ff6b94", "#8b0a2a"], bg0: "#8b0a2a", g1: "#3a0a1e", g2: "#8b0a2a",
+        culori: ["#8b0a2a","#b0123a","#c2185b","#d81b60","#a4133c","#c9184a","#9d174d","#e11d48","#be123c","#880e4f","#d6336c","#b5179e"] },
+      { k: "mov", nume: "MOV", pret: 200, grad: ["#a855f7", "#3a0a1e"], bg0: "#5b1a8f", g1: "#1e0a3a", g2: "#5b1a8f",
+        culori: ["#5b1a8f","#6d28d9","#7e22ce","#86198f","#701a75","#581c87","#6b21a8","#5b21b6","#4c1d95","#7c3aed","#a21caf","#6a1b9a"] },
+      { k: "albastru", nume: "ALBASTRU", trofeu: "t10", grad: ["#3b94f5", "#0b1b4d"], bg0: "#0b1b4d", g1: "#050a24", g2: "#123a8f",   // trofeul NOAPTEA E A NOASTRA
+        culori: ["#0b1b4d","#12307a","#1e40af","#1d4ed8","#172554","#1e3a8a","#0f2a6b","#1b3a9e","#10246b","#1a2f87","#2347b5","#0d1f5c"] }
+    ]
+  };
+  const TEMA = () => STIL.fundal.find(f => f.k === stil.fundal) || STIL.fundal[0];
+  const culoareInima = () => (STIL.culoare.find(x => x.k === stil.culoare) || STIL.culoare[0]).c;
+  const detinut = (cat, it) => it.trofeu ? !!trof[it.trofeu] : (it.pret === 0 || !!deti[cat + "_" + it.k]);
 
   // ---------- setari salvate ----------
   let scor = 0;
@@ -335,7 +388,9 @@
   let stats = { taps: 0, bounces: 0, buys: 0, breaks: 0, maxThrow: 0, exitSeen: 0, night: 0, facts: [] };
   let roze = { balon: false, titlu: false, volum: false, inima: false, exit: false, magazin: false, tablou: false };
   let trof = {};
-  let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true };
+  let stil = { culoare: "roz", efect: "scantei", fundal: "roz" };
+  let deti = {};
+  let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true, indestructibil: false };
   try {
     scor = parseInt(localStorage.getItem("scor") || "0", 10) || 0;
     const s = JSON.parse(localStorage.getItem("setari") || "null");
@@ -344,11 +399,14 @@
     stats = Object.assign(stats, JSON.parse(localStorage.getItem("stats") || "{}"));
     roze = Object.assign(roze, JSON.parse(localStorage.getItem("roze") || "{}"));
     trof = Object.assign(trof, JSON.parse(localStorage.getItem("trof") || "{}"));
+    stil = Object.assign(stil, JSON.parse(localStorage.getItem("stil") || "{}"));
+    deti = Object.assign(deti, JSON.parse(localStorage.getItem("deti") || "{}"));
   } catch (e) {}
   function salveaza() {
     try { localStorage.setItem("scor", scor); localStorage.setItem("setari", JSON.stringify(setari));
       localStorage.setItem("upg", JSON.stringify(upg)); localStorage.setItem("stats", JSON.stringify(stats));
-      localStorage.setItem("roze", JSON.stringify(roze)); localStorage.setItem("trof", JSON.stringify(trof)); } catch (e) {}
+      localStorage.setItem("roze", JSON.stringify(roze)); localStorage.setItem("trof", JSON.stringify(trof));
+      localStorage.setItem("stil", JSON.stringify(stil)); localStorage.setItem("deti", JSON.stringify(deti)); } catch (e) {}
   }
 
   // ---------- punte spre partea nativa (vibratii + muzica) ----------
@@ -453,7 +511,7 @@
     ["menu", "options", "joc", "magazin", "trofee"].forEach(e => $(e).classList.toggle("activ", e === id));
     if (id === "menu") $("caption").textContent = scor > 0 ? "BANUTI: " + scor : "";
     if (id === "options") actualizeazaOptiuni();
-    document.body.style.backgroundColor = (id === "joc" && culoareCurenta >= 0) ? culori[culoareCurenta] : "#8b0a2a";
+    document.body.style.backgroundColor = (id === "joc" && culoareCurenta >= 0) ? culori[culoareCurenta] : TEMA().bg0;
     if (id === "magazin") randeazaMagazin();
     if (id === "trofee") randeazaTrofee();
     if (id === "joc") startJoc(); else stopJoc();
@@ -490,7 +548,7 @@
       $("rozaExit").style.display = nou ? "block" : "none";
       $("mExit").classList.add("activ");
       stats.exitSeen = 1; salveaza();
-      if (nou) gasesteRoza("exit");
+      if (nou) { const c = centru($("rozaExit")); gasesteRoza("exit", c[0], c[1]); }
       verificaTrofee();
     }
   });
@@ -509,7 +567,7 @@
   $("bInfo").addEventListener("click", () => { audioCtx(); haptic(); sfx("chime"); factNou(); $("mInfo").classList.add("activ"); });
   $("tablou").addEventListener("click", (e) => {
     haptic();
-    if (e.target === $("tablou")) { gasesteRoza("tablou"); return; }   // cadrul tabloului
+    if (e.target === $("tablou")) { gasesteRoza("tablou", e.clientX, e.clientY); return; }   // cadrul tabloului
     sfx("chime"); factNou();
   });
   $("iClose").addEventListener("click", () => { $("mInfo").classList.remove("activ"); haptic(); sfx("back"); });
@@ -524,10 +582,18 @@
     $("oVolum").value = setari.volum; actualizeazaVolum();
     document.querySelectorAll("#oVib button").forEach(b => b.classList.toggle("sel", b.dataset.v === setari.vibratii));
     $("oScor").textContent = "BANUTI: " + scor;
+    $("rIndest").style.display = stats.breaks >= 1 ? "block" : "none";
+    $("oIndest").textContent = setari.indestructibil ? "PORNITA" : "OPRITA";
+    $("oIndest").classList.toggle("sel", !!setari.indestructibil);
   }
+  $("oIndest").addEventListener("click", () => {
+    setari.indestructibil = !setari.indestructibil;
+    if (setari.indestructibil) hrt.dmg = 0;
+    salveaza(); actualizeazaOptiuni(); sfx("toggle"); haptic();
+  });
   $("oMuzica").addEventListener("click", () => { setari.muzica = !setari.muzica; salveaza(); muzicaPorneste(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
   $("oEfecte").addEventListener("click", () => { setari.efecte = !setari.efecte; salveaza(); actualizeazaOptiuni(); sfx("toggle"); haptic(); });
-  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); actualizeazaVolum(); volumNativ(true); salveaza(); if (setari.volum >= 100) gasesteRoza("volum"); });
+  $("oVolum").addEventListener("input", (e) => { setari.volum = parseInt(e.target.value, 10); actualizeazaVolum(); volumNativ(true); salveaza(); if (setari.volum >= 100) { const c = centru($("oVolum")); gasesteRoza("volum", c[0], c[1]); } });
   $("oVolum").addEventListener("change", () => { clearTimeout(tVol); tVol = setTimeout(() => volumNativ(), 1200); });
   document.querySelectorAll("#oVib button").forEach(b => b.addEventListener("click", () => {
     setari.vibratii = b.dataset.v; salveaza(); actualizeazaOptiuni(); haptic(); sfx("toggle");
@@ -595,6 +661,21 @@
     }
   }
 
+  // particule dupa efectul ales in magazin
+  function emite(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      if (stil.efect === "baloane") {
+        particule.push({ t: "b", x, y, vx: rnd(-70, 70), vy: rnd(-120, -40), g: -140, l: 1.5, s: rnd(7, 12),
+          c: ["#ff4d79", "#a855f7", "#3b94f5", "#22c55e", "#ffd166"][i % 5] });
+      } else if (stil.efect === "confetti") {
+        particule.push({ t: "c", x, y, vx: rnd(-220, 220), vy: rnd(-300, -60), g: 520, l: 1.3, s: rnd(7, 12),
+          a: rnd(0, 6.28), w: rnd(-10, 10), c: ["#ff4d79", "#ffd166", "#3b94f5", "#22c55e", "#ffffff", "#a855f7"][i % 6] });
+      } else {
+        particule.push({ x, y, vx: rnd(-170, 170), vy: rnd(-220, 60), l: 0.55,
+          c: ["#ffd166", "#ffffff", "#ff4d79"][i % 3], s: 4 + (i % 3) * 2 });
+      }
+    }
+  }
   // atingere pe inima
   function tapInima() {
     let n = 1 + upg.val, bonus = false;
@@ -605,6 +686,7 @@
     hrt.sqx = 0.14; hrt.sqy = 0.14;
     culoareNoua(); pozaRandom(); haptic(); sfx(bonus ? "coin" : "tap");
     inimioare(hrt.x, hrt.y);
+    if (stil.efect !== "scantei") emite(hrt.x, hrt.y - hrt.s * 0.2, 8);
     verificaTrofee();
   }
   // lovitura de perete
@@ -615,14 +697,11 @@
     const sq = Math.min(0.28, v / 2400);
     if (eje === "x") { hrt.sqx = -sq; hrt.sqy = sq * 0.6; } else { hrt.sqy = -sq; hrt.sqx = sq * 0.6; }
     const nrP = Math.min(10, Math.round(v / 90));
-    for (let i = 0; i < nrP; i++) {
-      particule.push({ x: px, y: py, vx: rnd(-170, 170), vy: rnd(-220, 60), l: 0.55,
-        c: ["#ffd166", "#ffffff", "#ff4d79"][i % 3], s: 4 + (i % 3) * 2 });
-    }
+    emite(px, py, nrP);
     if (acum - ultimulBounce > 90) { ultimulBounce = acum; sfx("bounce"); if (v > 450) haptic(); }
     if (upg.spark > 0 && v > 300 && acum - ultimaScanteie > 400) { ultimaScanteie = acum; castiga(upg.spark, px, py, false); }
     // loviturile puternice crapa inima; a 5-a o sparge
-    if (v >= 1100 && acum - ultimaLovitura > 350 && !hrt.rupt) {
+    if (v >= 1100 && acum - ultimaLovitura > 350 && !hrt.rupt && !setari.indestructibil) {
       ultimaLovitura = acum; hrt.dmg++; sfx("crack"); haptic();
       if (hrt.dmg >= 5) rompe();
     }
@@ -637,14 +716,31 @@
         a: rnd(0, 6.28), w: rnd(-8, 8), s: rnd(8, 20), c: cul[i % 4] });
     }
     stats.breaks++; salveaza();
-    setTimeout(() => { $("rRupt").style.display = roze.inima ? "none" : "block"; $("mRupt").classList.add("activ"); }, 1100);
+    tRupt = Date.now(); modalRupt = false;
+    if (setari.muzica) nativ("music", "pause");
+    const gr = $("gri"); gr.classList.add("activ"); gr.classList.remove("hint-on");
+    setTimeout(() => gr.classList.add("vizibil"), 450);
+    setTimeout(() => gr.classList.add("hint-on"), 2200);
   }
+  let tRupt = 0, modalRupt = false;
+  $("gri").addEventListener("click", () => {
+    if (!hrt.rupt || modalRupt || Date.now() - tRupt < 900) return;
+    modalRupt = true; haptic(); sfx("click");
+    $("rRupt").style.display = roze.inima ? "none" : "block";
+    $("mRupt").classList.add("activ");
+  });
   $("bRepara").addEventListener("click", () => {
+    const aveaRoza = $("rRupt").style.display !== "none";
+    const rc = centru($("rRupt"));
     $("mRupt").classList.remove("activ");
+    const gr = $("gri"); gr.classList.remove("vizibil", "hint-on");
+    setTimeout(() => gr.classList.remove("activ"), 800);
+    modalRupt = false;
+    if (setari.muzica) nativ("music", "play");
     cioburi.length = 0; hrt.dmg = 0; hrt.rupt = false;
     hrt.x = W / 2; hrt.y = H * 0.4; hrt.vx = 0; hrt.vy = 0; hrt.a = 0; hrt.w = 0; hrt.sqx = 0.3; hrt.sqy = 0.3;
     sfx("buy"); haptic();
-    gasesteRoza("inima"); verificaTrofee();
+    gasesteRoza("inima", aveaRoza ? rc[0] : undefined, aveaRoza ? rc[1] : undefined); verificaTrofee();
   });
 
   function pas(dt) {
@@ -666,7 +762,7 @@
     }
     for (let i = particule.length - 1; i >= 0; i--) {
       const p = particule[i];
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.l -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g == null ? 600 : p.g) * dt; if (p.w) p.a += p.w * dt; p.l -= dt;
       if (p.l <= 0) particule.splice(i, 1);
     }
     for (let i = popups.length - 1; i >= 0; i--) { popups[i].t += dt; if (popups[i].t > 0.9) popups.splice(i, 1); }
@@ -710,7 +806,8 @@
       cx.lineWidth = 0.6; cx.strokeStyle = "#2b0f1e"; cx.stroke();
     }
     cx.restore();
-    cx.lineWidth = 1.2; cx.strokeStyle = "#ffffff"; cx.stroke(P2D);
+    cx.lineWidth = 2.4; cx.strokeStyle = culoareInima(); cx.stroke(P2D);
+    cx.lineWidth = 0.8; cx.strokeStyle = "#ffffff"; cx.stroke(P2D);
     cx.lineWidth = 1.1; cx.lineCap = "round"; cx.strokeStyle = "rgba(255,255,255,0.75)";
     cx.beginPath(); cx.moveTo(6.1, 9.6); cx.quadraticCurveTo(6.5, 7.7, 8.7, 7.3); cx.stroke();
     cx.restore();
@@ -721,7 +818,16 @@
       cx.lineWidth = 2; cx.strokeStyle = "#5c0f2a"; cx.stroke(); cx.restore();
     });
 
-    particule.forEach(p => { cx.globalAlpha = Math.min(1, p.l * 2.5); cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s); });
+    particule.forEach(p => {
+      cx.globalAlpha = Math.min(1, p.l * 2.5);
+      if (p.t === "b") {
+        cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill();
+        cx.lineWidth = 2; cx.strokeStyle = "#5c0f2a"; cx.stroke();
+        cx.fillStyle = "rgba(255,255,255,0.7)"; cx.fillRect(p.x - p.s * 0.45, p.y - p.s * 0.55, p.s * 0.3, p.s * 0.3);
+      } else if (p.t === "c") {
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+      } else { cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s); }
+    });
     cx.globalAlpha = 1;
     cx.font = "14px PS2P, monospace"; cx.textAlign = "center";
     popups.forEach(p => {
@@ -800,7 +906,16 @@
   const PRET_ROZA = 500;
   const pret = (u) => Math.round(u.baza * Math.pow(1.6, upg[u.k]));
   const COINSM = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b45309" stroke-width="2"/></svg>';
-  function randeazaMagazin() {
+  let tabMag = "upg";
+  function aplicaTema() {
+    const t = TEMA(), r = document.documentElement.style;
+    r.setProperty("--bg0", t.bg0); r.setProperty("--g1", t.g1); r.setProperty("--g2", t.g2);
+    culori = t.culori.slice();
+    if (!inJoc) document.body.style.backgroundColor = t.bg0;
+    else if (culoareCurenta >= 0) document.body.style.backgroundColor = culori[culoareCurenta];
+  }
+
+  function randeazaUpgrade() {
     let h = "";
     UPG.forEach(u => {
       const niv = upg[u.k], plin = niv >= u.max, p = pret(u);
@@ -814,17 +929,67 @@
     h += '<div class="card"><div class="ic">' + ROZA(30) + '</div><div style="flex:1;min-width:0"><div class="nm">UN TRANDAFIR</div><div class="ds">O SURPRIZA PENTRU BUCHET</div></div>' +
          (roze.magazin ? '<div class="w"><button class="bt k pret" disabled><span>AVUT</span></button></div>'
                        : '<div class="w"><button class="bt ' + (scor >= PRET_ROZA ? "g" : "k") + ' pret" data-r="1"><span>' + PRET_ROZA + ' ' + COINSM + '</span></button></div>') + '</div>';
-    h += '<div class="teaser">STILURI CURAND</div>';
-    $("listaMag").innerHTML = h;
+    return h;
+  }
+
+  const SW = "position:relative;display:block;width:42px;height:42px;padding:0;cursor:pointer;box-shadow:inset 3px 3px 0 rgba(255,255,255,0.4),inset -3px -3px 0 rgba(0,0,0,0.3);";
+  function swatch(cat, it, fundal, sel) {
+    const own = detinut(cat, it), secret = !!it.trofeu && !own;
+    return '<div style="text-align:center"><button data-sw="' + cat + ':' + it.k + '" aria-label="' + it.nume + '" style="' + SW + 'background:' + fundal +
+      ';border:3px solid ' + (sel ? "#fff" : "rgba(255,255,255,0.3)") + '">' +
+      (secret ? '<span style="position:absolute;inset:0;background:rgba(20,0,10,0.6);font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff">?</span>'
+              : (!own ? '<span style="position:absolute;inset:0;background:rgba(20,0,10,0.35)"></span>' : "")) +
+      '</button>' + (!own && !secret ? '<div style="font-size:7px;margin-top:6px;color:#ffd166">' + it.pret + '</div>' : "") + '</div>';
+  }
+  function randeazaStil() {
+    const caseta = (titlu, cont) => '<div style="margin:0 0 16px;padding:14px;border:3px solid #fff;background:rgba(0,0,0,0.25)"><div style="font-size:9px;margin-bottom:12px">' + titlu + '</div>' + cont + '</div>';
+    let h = caseta("CULOAREA INIMII", '<div style="display:flex;gap:10px;flex-wrap:wrap">' + STIL.culoare.map(it => swatch("c", it, it.c, stil.culoare === it.k)).join("") + '</div>');
+    let ef = "";
+    STIL.efect.forEach(it => {
+      const own = detinut("e", it), sel = stil.efect === it.k;
+      const act = sel ? '<div style="font-size:8px;color:#ffd166">FOLOSIT</div>'
+        : own ? '<div class="w"><button class="bt s" data-ef="' + it.k + '" style="width:96px;height:36px;font-size:8px"><span>FOLOSESTE</span></button></div>'
+        : '<div class="w"><button class="bt ' + (scor >= it.pret ? "g" : "k") + '" data-ef="' + it.k + '" style="width:88px;height:36px;font-size:9px"><span>' + it.pret + ' ' + COINSM + '</span></button></div>';
+      ef += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div style="font-size:8px;line-height:1.6">' + it.nume + '</div>' + act + '</div>';
+    });
+    h += caseta("EFECT", ef);
+    h += caseta("FUNDAL", '<div style="display:flex;gap:10px;flex-wrap:wrap">' + STIL.fundal.map(it => swatch("f", it, "linear-gradient(" + it.grad[0] + "," + it.grad[1] + ")", stil.fundal === it.k)).join("") + '</div>');
+    return h;
+  }
+  function randeazaMagazin() {
+    const tab = (k, txt) => '<div class="w" style="flex:1"><button class="bt ' + (tabMag === k ? "s" : "k") + '" data-tab="' + k + '" style="width:100%;height:46px;font-size:10px"><span>' + txt + '</span></button></div>';
+    $("listaMag").innerHTML = '<div style="display:flex;gap:10px;margin-bottom:18px">' + tab("upg", "UPGRADE") + tab("stil", "STIL") + '</div>' +
+                              (tabMag === "stil" ? randeazaStil() : randeazaUpgrade());
     hud(false);
   }
+
+  // alege (sau cumpara) un stil
+  function alegeStil(cat, k) {
+    const lista = cat === "c" ? STIL.culoare : cat === "e" ? STIL.efect : STIL.fundal;
+    const cheie = cat === "c" ? "culoare" : cat === "e" ? "efect" : "fundal";
+    const it = lista.find(x => x.k === k); if (!it) return;
+    if (!detinut(cat, it)) {
+      if (it.trofeu || scor < it.pret) { sfx("nope"); haptic(); return; }
+      scor -= it.pret; stats.buys++; deti[cat + "_" + k] = 1; sfx("buy");
+    } else sfx("click");
+    stil[cheie] = k; haptic();
+    if (cat === "f") aplicaTema();
+    salveaza(); randeazaMagazin(); verificaTrofee();
+  }
+
   $("listaMag").addEventListener("click", (e) => {
+    const tb = e.target.closest("button[data-tab]");
+    if (tb) { tabMag = tb.dataset.tab; haptic(); sfx("click"); randeazaMagazin(); return; }
+    const sw = e.target.closest("button[data-sw]");
+    if (sw) { const p = sw.dataset.sw.split(":"); alegeStil(p[0], p[1]); return; }
+    const ef = e.target.closest("button[data-ef]");
+    if (ef) { alegeStil("e", ef.dataset.ef); return; }
     const br = e.target.closest("button[data-r]");
     if (br) {
       if (roze.magazin) return;
       if (scor < PRET_ROZA) { sfx("nope"); haptic(); return; }
       scor -= PRET_ROZA; stats.buys++; salveaza(); sfx("buy"); haptic();
-      gasesteRoza("magazin"); verificaTrofee(); randeazaMagazin();
+      gasesteRoza("magazin", e.clientX, e.clientY); verificaTrofee(); randeazaMagazin();
       return;
     }
     const b = e.target.closest("button[data-k]");
@@ -866,16 +1031,44 @@
     const el = $("toast");
     el.innerHTML = '<div>' + t.icon + '</div><div><div class="tt">' + t.titlu + '</div><div class="tx2">' + t.text + '</div></div>';
     el.classList.add("arata");
-    setTimeout(() => { el.classList.remove("arata"); setTimeout(urmatorulToast, 380); }, 2800);
+    setTimeout(() => { el.classList.remove("arata"); setTimeout(urmatorulToast, 450); }, 4500);
   }
 
-  function gasesteRoza(id) {
+  // trandafirul se apropie de tine si se invarte lent
+  function animRoza(x, y) {
+    const W0 = window.innerWidth, H0 = window.innerHeight;
+    if (x == null || y == null) { x = W0 / 2; y = H0 * 0.7; }
+    const el = document.createElement("div");
+    el.className = "rozaAnim";
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.innerHTML = ROZA(60);
+    document.body.appendChild(el);
+    const cap = document.createElement("div");
+    cap.className = "rozaCap";
+    cap.style.top = (H0 * 0.42 + 175) + "px";
+    cap.textContent = "BUCHET " + nrRoze() + "/7";
+    document.body.appendChild(cap);
+    const dx = W0 / 2 - x, dy = H0 * 0.42 - y;
+    const T = (sc, r, tx, ty) => "translate(" + tx + "px," + ty + "px) translate(-50%,-50%) scale(" + sc + ") rotate(" + r + "deg)";
+    if (el.animate) {
+      el.animate([
+        { transform: T(0.8, 0, 0, 0), opacity: 1, offset: 0 },
+        { transform: T(2.6, 110, dx, dy), opacity: 1, offset: 0.45 },
+        { transform: T(4.2, 250, dx, dy), opacity: 1, offset: 0.82 },
+        { transform: T(4.8, 320, dx, dy), opacity: 0, offset: 1 }
+      ], { duration: 2800, easing: "ease-in-out" });
+      cap.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1, offset: 0.6 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2800 });
+    }
+    setTimeout(() => { el.remove(); cap.remove(); }, 2850);
+  }
+  function gasesteRoza(id, x, y) {
     if (roze[id]) return;
     roze[id] = true; salveaza();
     sfx("roza"); haptic();
-    toast(ROZA(30), "TRANDAFIR GASIT!", "BUCHET " + nrRoze() + "/7");
-    verificaTrofee();
+    animRoza(x, y);
+    setTimeout(verificaTrofee, 2800);   // trofeul BUCHETUL apare dupa animatie
   }
+  function centru(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
 
   const TROFEE = [
     { id: "t1", nume: "PRIMA ATINGERE", desc: "ATINGE INIMA O DATA", rec: 20, ok: () => stats.taps >= 1 },
@@ -932,26 +1125,54 @@
   // trandafirul din spatele titlului
   document.querySelector(".titlu").addEventListener("click", (e) => {
     const r = $("rTitlu").getBoundingClientRect(), m = 14;
-    if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) gasesteRoza("titlu");
+    if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) gasesteRoza("titlu", r.left + r.width / 2, r.top + r.height / 2);
   });
   $("rTitlu").innerHTML = ROZA(54);
   $("rozaExit").innerHTML = ROZA(56);
   $("rRupt").innerHTML = ROZA(56);
 
-  // trandafirul-balon din meniu
+  // trandafirul legat de un balon in forma de inima (se aduna doar daca spargi balonul)
+  function confeti(x, y) {
+    const cul = ["#ff4d79", "#ffffff", "#ff8fab", "#ffd166"];
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement("div");
+      const sz = 5 + (i % 3) * 3, ang = (i / 12) * 6.283, d = rnd(40, 90);
+      p.style.cssText = "position:fixed;z-index:60;pointer-events:none;width:" + sz + "px;height:" + sz + "px;background:" + cul[i % 4] + ";left:" + x + "px;top:" + y + "px";
+      document.body.appendChild(p);
+      if (p.animate) p.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: "translate(" + (Math.cos(ang) * d) + "px," + (Math.sin(ang) * d) + "px)", opacity: 0 }], { duration: 600, easing: "ease-out" });
+      setTimeout(() => p.remove(), 650);
+    }
+  }
   function rozaBalon() {
     if (roze.balon || !$("menu").classList.contains("activ") || $("rb")) return;
     const el = document.createElement("div");
     el.id = "rb"; el.className = "b rb";
-    el.style.cssText = "left:" + rnd(10, 75).toFixed(0) + "%;width:64px;height:76px;animation-duration:11s;animation-delay:0s";
-    el.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:sway 3s ease-in-out infinite alternate">' + ROZA(60) + '</div>';
-    el.addEventListener("click", () => { el.remove(); gasesteRoza("balon"); });
+    el.style.cssText = "left:" + rnd(8, 72).toFixed(0) + "%;width:80px;animation-duration:12s;animation-delay:0s";
+    el.innerHTML = '<div class="rbw"><div class="rbal"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:50px;height:50px;animation:none;overflow:visible">' +
+      '<defs><radialGradient id="rbg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffc2d1"/><stop offset="0.55" stop-color="#ff6b94"/><stop offset="1" stop-color="#c2185b"/></radialGradient></defs>' +
+      '<path d="' + HEART + '" fill="url(#rbg)"/>' +
+      '<path d="M12 21l-1.5 2h3z" fill="#a4133c"/>' +
+      '<ellipse cx="8" cy="8.2" rx="2.2" ry="1.3" transform="rotate(-35 8 8.2)" fill="#ffffff" opacity="0.55"/></svg></div>' +
+      '<svg viewBox="0 0 14 34" aria-hidden="true" style="width:14px;height:30px;animation:none;display:block;margin-top:-4px"><path d="M7 0C2 8 12 14 7 22S4 30 7 34" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.6"/></svg>' +
+      '<div class="rbrosa">' + ROZA(38) + '</div></div>';
+    const bal = el.querySelector(".rbal");
+    bal.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (el.dataset.spart) return;
+      el.dataset.spart = "1";
+      const b = centru(bal), r = centru(el.querySelector(".rbrosa"));
+      confeti(b[0], b[1]); inimioare(b[0], b[1]);
+      sfx("crack"); haptic();
+      el.remove();
+      gasesteRoza("balon", r[0], r[1]);
+    });
     el.addEventListener("animationend", (ev) => { if (ev.target === el) el.remove(); });
     $("hFata").appendChild(el);
   }
   setTimeout(rozaBalon, 8000);
   setInterval(rozaBalon, 30000);
 
+  aplicaTema();
   arata("menu");
   iconMuzica();
   volumNativ();
