@@ -1,8 +1,21 @@
 import UIKit
 import WebKit
 import AVFoundation
+import UserNotifications
 
-class ViewController: UIViewController, WKScriptMessageHandler {
+// O notificare programata, trimisa de pagina
+struct NotifItem: Decodable {
+    let id: String
+    let t: String
+    let b: String
+    let y: Int
+    let m: Int
+    let d: Int
+    let h: Int
+    let mi: Int
+}
+
+class ViewController: UIViewController, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
     private var webView: WKWebView!
     private let soft = UIImpactFeedbackGenerator(style: .soft)
     private let medium = UIImpactFeedbackGenerator(style: .medium)
@@ -27,6 +40,7 @@ class ViewController: UIViewController, WKScriptMessageHandler {
         config.userContentController.add(self, name: "haptic")
         config.userContentController.add(self, name: "music")
         config.userContentController.add(self, name: "sfx")
+        config.userContentController.add(self, name: "notif")
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -47,6 +61,9 @@ class ViewController: UIViewController, WKScriptMessageHandler {
 
         soft.prepare()
         medium.prepare()
+
+        // Notificarile apar si cand aplicatia e deschisa
+        UNUserNotificationCenter.current().delegate = self
 
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -123,9 +140,47 @@ class ViewController: UIViewController, WKScriptMessageHandler {
             let p = lista[i]
             p.currentTime = 0
             p.play()
+        case "notif":
+            gestioneazaNotificari(cmd)
         default:
             break
         }
+    }
+
+    // ---------- Notificari locale (merg fara cont Apple Developer plătit) ----------
+    private func gestioneazaNotificari(_ cmd: String) {
+        let centru = UNUserNotificationCenter.current()
+        if cmd == "cere" {
+            centru.requestAuthorization(options: [.alert, .sound]) { acordat, _ in
+                DispatchQueue.main.async {
+                    self.webView.evaluateJavaScript("window.notifRaspuns && window.notifRaspuns(\(acordat ? "true" : "false"))", completionHandler: nil)
+                }
+            }
+        } else if cmd == "anuleaza" {
+            centru.removeAllPendingNotificationRequests()
+        } else if cmd.hasPrefix("programeaza:") {
+            guard let data = String(cmd.dropFirst("programeaza:".count)).data(using: .utf8),
+                  let lista = try? JSONDecoder().decode([NotifItem].self, from: data) else { return }
+            centru.removeAllPendingNotificationRequests()
+            // iOS tine maximum 64 de notificari programate
+            for n in lista.prefix(60) {
+                let continut = UNMutableNotificationContent()
+                continut.title = n.t
+                continut.body = n.b
+                continut.sound = .default
+                var cand = DateComponents()
+                cand.year = n.y; cand.month = n.m; cand.day = n.d; cand.hour = n.h; cand.minute = n.mi
+                let declansator = UNCalendarNotificationTrigger(dateMatching: cand, repeats: false)
+                centru.add(UNNotificationRequest(identifier: n.id, content: continut, trigger: declansator))
+            }
+        }
+    }
+
+    // Afiseaza notificarea chiar daca aplicatia e deschisa
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 
     override var prefersStatusBarHidden: Bool { true }
