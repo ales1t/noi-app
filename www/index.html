@@ -66,7 +66,7 @@
 
   /* ---------- optiuni ---------- */
   #options h1 { position: absolute; left: 84px; top: calc(env(safe-area-inset-top, 0px) + 30px); margin: 0; font-size: 16px; }
-  #options .lista { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 100px); padding: 0 24px; }
+  #options .lista { position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 100px); padding: 0 24px 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .rand { padding: 16px; border: 3px solid #fff; background: rgba(0,0,0,0.2); margin-bottom: 18px; }
   .rand .et { font-size: 11px; margin-bottom: 12px; line-height: 1.6; }
   .rand .mic2 { font-size: 7px; color: #ffd6e0; margin-top: 10px; line-height: 1.8; }
@@ -1323,6 +1323,16 @@
       <div class="mic2">INIMA NU SE MAI POATE SPARGE.</div>
     </div>
     <div class="rand">
+      <div class="et">NOTIFICARI</div>
+      <div class="seg"><button class="tg" id="oNotif">OPRITE</button></div>
+      <div class="seg" id="oOra" style="margin-top:10px">
+        <button data-h="9">9:00</button>
+        <button data-h="14">14:00</button>
+        <button data-h="20">20:00</button>
+      </div>
+      <div class="mic2" id="notifInfo">UN MESAJ PE ZI, LA ORA ALEASA.</div>
+    </div>
+    <div class="rand">
       <div class="et">PROGRES</div>
       <div id="oScor" style="font-size:9px;margin-bottom:12px;color:#ffd6e0"></div>
       <button class="reset" id="oReset">RESETEAZA PROGRESUL</button>
@@ -1445,6 +1455,18 @@
   </div>
 </div>
 
+<!-- INTREBARE NOTIFICARI -->
+<div class="modal" id="mNotif">
+  <div class="caseta">
+    <div class="t">MESAJE DE LA MINE</div>
+    <div class="p">VREI SA PRIMESTI UN MESAJ DRAGUT IN FIECARE ZI?</div>
+    <div class="duo">
+      <div class="w" style="flex:1"><button class="bt o jum" id="mNotifNu"><span>NU</span></button></div>
+      <div class="w" style="flex:1"><button class="bt s jum" id="mNotifDa"><span>DA</span></button></div>
+    </div>
+  </div>
+</div>
+
 <script>
   /* =====================================================================
      FUN FACT-URILE VOASTRE: inlocuieste textele de mai jos cu ale voastre.
@@ -1470,6 +1492,28 @@
     "",
     "POTI ADAUGA CATE PARAGRAFE VREI."
   ];
+
+  /* =====================================================================
+     NOTIFICARILE (mesaje care apar pe ecranul telefonului, chiar si cand aplicatia e inchisa).
+     MESAJE_NOTIF: cate un mesaj pe zi, in ordine amestecata. Aici poti folosi diacritice si emoji.
+     Cele de mai jos sunt doar exemple: inlocuieste-le cu ale tale, cate vrei.
+     ===================================================================== */
+  const TITLU_NOTIF = "Te iubesc 💗";
+  const MESAJE_NOTIF = [
+    "Bună dimineața! Să ai o zi frumoasă. Te iubesc.",
+    "Mă gândesc la tine chiar acum.",
+    "Inima ta din aplicație te așteaptă să o atingi. 💗",
+    "Nu uita să zâmbești azi. Ești cea mai frumoasă când o faci.",
+    "Un trandafir pentru tine, oricând deschizi aplicația. 🌹",
+    "Ești preferata mea dintre toate.",
+    "Mi-e dor de tine."
+  ];
+  // mesaje speciale (se potrivesc singure cu data de 25 a fiecărei luni și cu zilele rotunde)
+  const luniText = (n) => n === 1 ? "o lună" : (n < 20 ? n + " luni" : n + " de luni");
+  const TEXT_LUNAR = (luni) => "Azi se fac " + luniText(luni) + " de când suntem împreună. 💗";
+  const TEXT_ANIVERSARE = (ani) => ani === 1 ? "La mulți ani! Azi facem 1 an împreună. Te iubesc! 💗" : "La mulți ani! Azi facem " + ani + " ani împreună. Te iubesc! 💗";
+  const TEXT_ZILE = (n) => "Azi se împlinesc " + n + " de zile de când suntem împreună. 💗";
+  const ZILE_SPECIALE = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000];
 
   /* Fun fact-ul in care se ascunde trandafirul (0 = primul, 1 = al doilea, 2 = al treilea ...) */
   const FACT_CU_ROZA = 2;
@@ -1515,7 +1559,7 @@
   let trof = {};
   let stil = { culoare: "roz", efect: "scantei", fundal: "roz" };
   let deti = {};
-  let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true, indestructibil: false };
+  let setari = { muzica: true, volum: 60, vibratii: "usor", efecte: true, indestructibil: false, notif: null, notifOra: 9 };
   try {
     scor = parseInt(localStorage.getItem("scor") || "0", 10) || 0;
     const s = JSON.parse(localStorage.getItem("setari") || "null");
@@ -1632,6 +1676,7 @@
 
   // ---------- ecrane ----------
   function arata(id) {
+    const prevEl = document.querySelector(".ecran.activ"), prevId = prevEl && prevEl.id;
     inJoc = (id === "joc"); volumNativ();
     ["menu", "options", "joc", "magazin", "trofee", "camera"].forEach(e => $(e).classList.toggle("activ", e === id));
     if (id === "menu") $("caption").textContent = scor > 0 ? "BANUTI: " + scor : "";
@@ -1642,6 +1687,7 @@
     if (id === "magazin") randeazaMagazin();
     if (id === "trofee") randeazaTrofee();
     if (id === "joc") startJoc(); else stopJoc();
+    if (id === "menu" && prevId === "joc") setTimeout(intreabaNotif, 800);
   }
 
   // ---------- butonul de muzica din joc ----------
@@ -1728,7 +1774,53 @@
   $("oVolum").addEventListener("pointerdown", porniesteBataie);
   $("oVolum").addEventListener("touchstart", porniesteBataie, { passive: true });
   function actualizeazaVolum() { $("oVolum").style.setProperty("--p", setari.volum + "%"); }
+  // ---------- notificari ----------
+  function construiesteNotificari() {
+    const out = [], acum = new Date(), ora = setari.notifOra, n = MESAJE_NOTIF.length;
+    for (let i = 0; i < 40; i++) {
+      const zi = new Date(acum.getFullYear(), acum.getMonth(), acum.getDate() + i, ora, 0, 0);
+      if (zi <= acum) continue;
+      const nr = Math.round((new Date(zi.getFullYear(), zi.getMonth(), zi.getDate()) - new Date(2025, 11, 25)) / 86400000);
+      let text = n ? MESAJE_NOTIF[(((nr * 5 + 3) % n) + n) % n] : "Te iubesc. 💗";
+      if (zi.getDate() === 25) {
+        const luni = (zi.getFullYear() - 2025) * 12 + (zi.getMonth() - 11);
+        if (luni >= 1) text = (luni % 12 === 0) ? TEXT_ANIVERSARE(luni / 12) : TEXT_LUNAR(luni);
+      } else if (ZILE_SPECIALE.includes(nr)) text = TEXT_ZILE(nr);
+      out.push({ id: "n" + nr, t: TITLU_NOTIF, b: text, y: zi.getFullYear(), m: zi.getMonth() + 1, d: zi.getDate(), h: ora, mi: 0 });
+    }
+    return out;
+  }
+  function programeazaNotificari() {
+    if (setari.notif !== true) return;
+    nativ("notif", "programeaza:" + JSON.stringify(construiesteNotificari()));
+  }
+  function cereNotificari() { nativ("notif", "cere"); }   // iOS afiseaza singur fereastra de permisiune
+  window.notifRaspuns = function (ok) {                     // raspunsul vine din partea nativa
+    setari.notif = !!ok; salveaza();
+    if (ok) { programeazaNotificari(); $("notifInfo").textContent = "UN MESAJ PE ZI, LA ORA ALEASA."; }
+    else $("notifInfo").textContent = "ACTIVEAZA-LE DIN SETARILE TELEFONULUI.";
+    actualizeazaOptiuni();
+  };
+  function intreabaNotif() {
+    if (setari.notif !== null && setari.notif !== undefined) return;
+    if ($("mNotif").classList.contains("activ")) return;
+    $("mNotif").classList.add("activ"); sfx("chime"); haptic();
+  }
+  $("mNotifDa").addEventListener("click", () => { $("mNotif").classList.remove("activ"); haptic(); sfx("click"); cereNotificari(); });
+  $("mNotifNu").addEventListener("click", () => { $("mNotif").classList.remove("activ"); setari.notif = false; salveaza(); haptic(); sfx("back"); });
+  $("oNotif").addEventListener("click", () => {
+    haptic(); sfx("toggle");
+    if (setari.notif === true) { setari.notif = false; nativ("notif", "anuleaza"); salveaza(); actualizeazaOptiuni(); }
+    else cereNotificari();
+  });
+  document.querySelectorAll("#oOra button").forEach(b => b.addEventListener("click", () => {
+    setari.notifOra = parseInt(b.dataset.h, 10); salveaza(); actualizeazaOptiuni(); haptic(); sfx("toggle"); programeazaNotificari();
+  }));
+
   function actualizeazaOptiuni() {
+    $("oNotif").textContent = setari.notif === true ? "PORNITE" : "OPRITE";
+    $("oNotif").classList.toggle("sel", setari.notif === true);
+    document.querySelectorAll("#oOra button").forEach(b => b.classList.toggle("sel", parseInt(b.dataset.h, 10) === setari.notifOra));
     $("oMuzica").textContent = setari.muzica ? "PORNITA" : "OPRITA";
     $("oMuzica").classList.toggle("sel", setari.muzica);
     $("oEfecte").textContent = setari.efecte ? "PORNITE" : "OPRITE";
@@ -1849,6 +1941,7 @@
     let n = 1 + upg.val, bonus = false;
     if (Math.random() < upg.lucky * 0.05) { n *= 5; bonus = true; }
     stats.taps++;
+    if (stats.taps === 25) setTimeout(intreabaNotif, 600);
     if (new Date().getHours() < 5) stats.night = 1;
     castiga(n, hrt.x, hrt.y - hrt.s * 0.5, bonus);
     hrt.sqx = 0.14; hrt.sqy = 0.14;
@@ -2429,6 +2522,7 @@
 
   $("ftRoza").innerHTML = ROZA(46);
   aplicaTema();
+  if (setari.notif === true) programeazaNotificari();   // reumple programul de mesaje la fiecare deschidere
   arata("menu");
   iconMuzica();
   volumNativ();
